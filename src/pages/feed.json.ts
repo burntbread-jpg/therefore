@@ -13,6 +13,8 @@ export async function GET(context: APIContext) {
       title: n.data.title,
       date: isoDate(n.data.date),
       url: abs(noteUrl(n)),
+      kind: n.data.kind,
+      ...(n.workEntry ? { work: { id: n.workEntry.id, title: n.workEntry.data.title, creator: n.workEntry.data.creator } } : {}),
       ...(n.data.series ? { series: n.data.series.id } : {}),
       ...(n.data.place ? { place: n.data.place } : {}),
       ...(n.data.related.length ? { related: n.data.related } : {}),

@@ -1,0 +1,23 @@
+---
+// 작품 정보. 적힌 항목만 보여 준다.
+import { kindOf } from '../lib/kinds';
+import { workUrl, type Work } from '../lib/notes';
+interface Props { work: Work; link?: boolean }
+const { work, link = false } = Astro.props;
+const d = work.data;
+const facts: [string, string | undefined][] = [
+  ...(link ? [['작품', d.title] as [string, string]] : []),
+  [kindOf(d.kind).creator, d.creator],
+  ['옮긴이', d.translator],
+  ['연도', d.year?.toString()],
+  ['공연', [d.performed, d.venue].filter(Boolean).join(', ') || undefined],
+  [d.kind === 'music' ? '음반사' : d.kind === 'book' ? '출판사' : '배급', d.publisher],
+  [d.kind === 'book' ? '분량' : '길이', d.length],
+];
+---
+<dl class="facts">
+  {facts.filter(([, v]) => v).map(([k, v]) => (
+    <div><dt>{k}</dt><dd>{k === '작품' ? <a class="hit" href={workUrl(work)}>{v}</a> : v}</dd></div>
+  ))}
+  {d.url && <div><dt>링크</dt><dd><a class="hit" href={d.url} rel="noopener">원본 보기</a></dd></div>}
+</dl>

@@ -47,6 +47,7 @@
 | `id` | 필수 | 사이트 안에서 바뀌지 않는 값. 주소 경로를 그대로 쓴다 |
 | `title`, `date`, `url` | 필수 | `date`는 `YYYY-MM-DD` |
 | `series` | 선택 | THEREFORE 시리즈 슬러그. HERE의 '잇기'(경로)에도 같은 자리를 쓸 수 있다 **[확인 필요]** |
+| `kind`, `work` | 선택 | THEREFORE의 매체(`film` `video` `book` `music` `essay`)와 작품(`id`, `title`, `creator`) |
 | `place` | 선택 | 위도·경도는 도시·지역 단위로만. ELSEWHERE의 원칙("위치는 도시·지역 단위로만 표시")을 따른다 |
 | `related` | 선택 | 다른 사이트 글의 전체 주소 목록. 통합 화면에서 선으로 잇는 근거 |
 

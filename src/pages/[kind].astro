@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import NoteRows from '../components/NoteRows.astro';
+import { KINDS, type Kind } from '../lib/kinds';
+import { publicNotes, type NoteView } from '../lib/notes';
+export async function getStaticPaths() {
+  const notes = await publicNotes();
+  return KINDS.map((kind) => ({ params: { kind: kind.path.slice(1, -1) }, props: { kind, list: notes.filter((n) => n.data.kind === kind.id).reverse() } }));
+}
+interface Props { kind: Kind; list: NoteView[] }
+const { kind, list } = Astro.props;
+---
+<Base title={kind.name} description={`THEREFORE — ${kind.lede}`}>
+  <div class="wrap narrow">
+    <header class="page-head">
+      <p class="eyebrow">{kind.en} · <span class="num">{list.length}</span></p>
+      <h1>{kind.name}</h1>
+      <p class="lede">{kind.lede}</p>
+    </header>
+    {list.length ? <NoteRows notes={list} number={(n) => n.rank} /> : <p class="empty">아직 쓴 글이 없습니다. <a class="hit" href="/archive/">전체 글 보기</a></p>}
+  </div>
+</Base>

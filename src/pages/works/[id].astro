@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteRows from '../../components/NoteRows.astro';
+import WorkFacts from '../../components/WorkFacts.astro';
+import { kindOf } from '../../lib/kinds';
+import { publicNotes, publicWorks, type NoteView, type Work } from '../../lib/notes';
+export async function getStaticPaths() {
+  const notes = await publicNotes();
+  return (await publicWorks(notes)).map((work) => ({ params: { id: work.id }, props: { work, list: notes.filter((n) => n.workEntry?.id === work.id) } }));
+}
+interface Props { work: Work; list: NoteView[] }
+const { work, list } = Astro.props;
+const kind = kindOf(work.data.kind);
+---
+<Base title={work.data.title} description={`${work.data.title}에 대해 쓴 글 ${list.length}편 — THEREFORE`}>
+  <div class="wrap narrow">
+    <header class="page-head">
+      <p class="eyebrow">{kind.en}{work.data.form && ` · ${work.data.form}`}</p>
+      <h1>{work.data.title}</h1>
+      {work.data.original && <p class="lede">{work.data.original}</p>}
+    </header>
+    <WorkFacts work={work} />
+    <section class="group">
+      <h2>이 작품에 대해 쓴 글</h2>
+      <NoteRows notes={list} number={(n) => list.indexOf(n) + 1} />
+    </section>
+  </div>
+</Base>

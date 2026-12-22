@@ -1,14 +1,17 @@
 ---
-import { dateLabel, isoDate, noteUrl, type NoteView, type Series } from '../lib/notes';
-interface Props { notes: NoteView[]; series: Series[] }
-const { notes, series } = Astro.props;
-// 연재에 속하지 않은 글이 있으면 '연재 밖 글'을 마지막 묶음으로 둔다.
-const groups = series.map((s) => ({ id: s.id, name: s.data.name, topic: s.data.topic ?? '', color: s.data.color }));
-if (notes.some((n) => !n.seriesEntry)) groups.push({ id: '', name: '연재 밖 글', topic: '', color: '#69655F' });
-const index = new Map(groups.map((g, k) => [g.id, k]));
+import NoteRows from './NoteRows.astro';
+import { KINDS, kindOf } from '../lib/kinds';
+import { dateLabel, formatLabel, noteUrl, type NoteView } from '../lib/notes';
+interface Props { notes: NoteView[] }
+const { notes } = Astro.props;
 const data = {
-  series: groups.map((g) => ({ ...g, count: notes.filter((n) => (n.data.series?.id ?? '') === g.id).length })),
-  notes: notes.map((n) => ({ title: n.data.title, s: index.get(n.data.series?.id ?? '')!, ep: n.ep ?? 1, label: dateLabel(n.data.date), iso: isoDate(n.data.date), url: noteUrl(n) })),
+  kinds: KINDS.map((k) => ({ name: k.name, topic: k.en, color: k.color, count: notes.filter((n) => n.data.kind === k.id).length })),
+  notes: notes.map((n) => ({
+    title: n.data.title, s: KINDS.findIndex((k) => k.id === n.data.kind), rank: n.rank,
+    form: n.data.revisit ? kindOf(n.data.kind).again : n.workEntry?.data.form ?? (n.seriesEntry ? `${n.ep}편` : formatLabel[n.data.format]),
+    sub: n.workEntry?.data.title ?? (n.seriesEntry ? `${n.seriesEntry.data.name} ${n.ep}편` : ''),
+    label: dateLabel(n.data.date), month: n.data.date.getUTCMonth(), url: noteUrl(n), therefore: n.data.therefore,
+  })),
 };
 const sample = notes.some((n) => n.data.sample);
 ---
@@ -16,15 +19,22 @@ const sample = notes.some((n) => n.data.sample);
   <div class="wrap">
     <div class="board-head">
       <h2 id="board-h">쌓이는 생각<span>SPIRAL</span></h2>
-      <div class="modes" role="group" aria-label="보는 방식">
-        <button type="button" id="mode-time" aria-pressed="true">시간의 나선</button>
-        <button type="button" id="mode-subject" aria-pressed="false">과목별 기둥</button>
+      <div class="views" role="radiogroup" aria-label="보기 선택">
+        <button type="button" role="radio" data-view="0" aria-checked="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M5 18.5c0 1.6 14 1.6 14-1.2S5 14.600 5 12.200s14-1.200 14-3.600S7 6.200 7 4.600" /></svg>시간의 나선
+        </button>
+        <button type="button" role="radio" data-view="1" aria-checked="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18v8H3zM9.500 16h5M5 12V8.500h14V12M7 8.500V5h10v3.500" /></svg>카드 목록함
+        </button>
+        <button type="button" role="radio" data-view="2" aria-checked="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500c3-1.500 5 2.500 1.500 4.500S5 14.500 5 10.500 10 4 15 4.500M12 13.500c-3 1.500-5-2.500-1.500-4.500S19 9.500 19 13.500 14 20 9 19.500" /></svg>나선 은하
+        </button>
       </div>
     </div>
   </div>
   <div class="stage" id="stage" tabindex="0" data-spiral={JSON.stringify(data)}
-    aria-label="글 카드가 연필을 감고 쌓여 올라가는 3D 나선. 드래그로 돌리고, 위아래로 끌어 시간을 오르내립니다. 위아래 화살표로 글을 고를 수 있습니다.">
-    <div class="legend"><p>SERIES</p></div>
+    aria-label="글 카드가 연필을 감고 쌓여 올라가는 3D 나선. 드래그로 돌리고, 위아래로 끌어 시간을 오르내립니다. 위아래 화살표로 글을 고를 수 있습니다. 보기 선택에서 카드 목록함과 나선 은하로 바꿀 수 있습니다.">
+    <div class="legend"><p>KIND</p></div>
     <div class="ruler" aria-hidden="true"><span class="cap">TIME</span><div class="body"></div></div>
     <div class="panel"></div>
     <p class="sr announce" aria-live="polite"></p>
@@ -33,15 +43,11 @@ const sample = notes.some((n) => n.data.sample);
   </div>
   <div class="wrap">
     <div class="board-foot">
-      <p>같은 과목으로 몇 번이고 돌아오되, 매번 조금 더 높은 곳에서. 브루너의 ‘나선형 교육과정’에서 빌린 모양입니다. 카드 한 장이 글 한 편이고, 새 글이 올라올 때마다 연필이 자랍니다.</p>
+      <p>같은 자리로 몇 번이고 돌아오되, 매번 조금 더 높은 곳에서. 브루너의 ‘나선형 교육과정’에서 빌린 모양입니다. 카드 한 장이 글 한 편이고, 새 글이 올라올 때마다 연필이 자랍니다.</p>
       {sample && <span class="sample-note">지금 보이는 글은 레이아웃 확인용 예시입니다</span>}
       <details>
         <summary class="hit">목록으로 보기</summary>
-        <ol class="rows two">
-          {[...notes].reverse().map((n) => (
-            <li><span class="n num">{String(n.no).padStart(2, '0')}</span><a href={noteUrl(n)}><span class="t">{n.data.title}</span><span class="s">{n.seriesEntry ? `${n.seriesEntry.data.name} · ${n.ep}편` : '연재 밖 글'}</span></a><span class="d num">{dateLabel(n.data.date)}</span></li>
-          ))}
-        </ol>
+        <NoteRows notes={[...notes].reverse()} two />
       </details>
     </div>
   </div>

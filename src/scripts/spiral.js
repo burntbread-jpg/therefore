@@ -1,5 +1,6 @@
-// THEREFORE 홈: 연필을 감고 나선으로 쌓여 올라가는 글 카드(나선형 교육과정).
-// 시안: drafts/d-spiral.html. 3D 문법은 ELSEWHERE 지구본과 같다(docs/FAMILY.md 3절).
+// THEREFORE 홈의 3D: 연필을 감고 쌓여 올라가는 글 카드.
+// 보기 세 가지: 0 시간의 나선(기본) · 1 카드 목록함 · 2 나선 은하. 시안: drafts/e-kinds.html
+// 3D 문법은 ELSEWHERE 지구본과 같다(docs/FAMILY.md 3절).
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -8,8 +9,8 @@ export async function initSpiral(stage) {
   /* ───────── 데이터: 페이지가 data-spiral 속성으로 넘겨준다 ───────── */
   const C = { paper: '#F6F3ED', sheet: '#FBF9F4', linen: '#E4E0D6', taupe: '#A69D8D', olive: '#4F594C', ink: '#24231F', caption: '#69655F' };
   const DATA = JSON.parse(stage.dataset.spiral);
-  const SERIES = DATA.groups; // 매체 묶음 [{ name, topic, color, count }]
-  const POSTS = DATA.notes.map((n, i) => ({ ...n, i, date: new Date(n.iso + 'T00:00:00Z') })); // 오래된 글부터
+  const KINDS = DATA.kinds; // [{ name, topic, color, count }] 매체. 글이 없는 매체도 들어 있다
+  const POSTS = DATA.notes.map((n, i) => ({ ...n, i })); // 오래된 글부터. rank: 같은 매체 안의 순서(1부터)
   const N = POSTS.length;
   if (!N) return;
 
@@ -17,16 +18,21 @@ export async function initSpiral(stage) {
   const legend = stage.querySelector('.legend');
   const panel = stage.querySelector('.panel');
   const ruler = stage.querySelector('.ruler');
-  SERIES.forEach((s, k) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = `<i style="background:${s.color}"></i>${s.name}<span>${s.count}</span>`;
-    legend.append(b);
+  const picker = document.querySelector('.views');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  KINDS.forEach((s, k) => {
+    const b = el('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', 'false'); b.disabled = !s.count;
+    const i = el('i'); i.style.background = s.color;
+    b.append(i, s.name, el('span', '', String(s.count))); legend.append(b);
   });
   function showPanel(p, chosen) {
+    stage.classList.toggle('picked', !!p);
     if (!p) p = POSTS[N - 1];
-    const s = SERIES[p.s];
-    panel.innerHTML = `<p class="meta"><i style="background:${s.color}"></i>${chosen ? '' : (p.i === N - 1 ? '가장 최근 글 · ' : '')}${s.name}${p.sub ? ' · ' + p.sub : ''}</p><h3>${p.title}</h3>${p.therefore ? `<p class="verdict">${p.therefore}</p>` : ''}<p class="row"><span class="num">${p.label} · No.${String(p.i + 1).padStart(2, '0')}</span><a class="hit" href="${p.url}">읽기 →</a></p>`;
+    const s = KINDS[p.s], meta = el('p', 'meta'), sw = el('i'); sw.style.background = s.color;
+    meta.append(sw, [!chosen && p.i === N - 1 ? '가장 최근 글' : '', s.name, p.sub].filter(Boolean).join(' · '));
+    const row = el('p', 'row'), link = el('a', 'hit', '읽기 →'); link.href = p.url;
+    row.append(el('span', 'num', `${p.label} · No.${String(p.i + 1).padStart(2, '0')}`), link);
+    panel.replaceChildren(meta, el('h3', '', p.title), ...(p.therefore ? [el('p', 'verdict', p.therefore)] : []), row);
   }
   showPanel(null);
 
@@ -36,7 +42,7 @@ export async function initSpiral(stage) {
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   } catch (e) {
-    stage.querySelector('.fallback').hidden = false;
+    stage.querySelector('.fallback').hidden = false; picker.hidden = true;
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -49,7 +55,7 @@ export async function initSpiral(stage) {
   scene.fog = new THREE.Fog(C.paper, 10, 24);
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   scene.add(new THREE.HemisphereLight(0xfffcf4, 0xd9d2c3, 0.55));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1);
+  const sun = new THREE.DirectionalLight(0xffffff, 0.7);
   sun.position.set(-5, 9, 7);
   scene.add(sun);
   const rim = new THREE.DirectionalLight(0xfff4e2, 0.35);
@@ -74,7 +80,7 @@ export async function initSpiral(stage) {
     g.fillStyle = C.sheet; g.fillRect(0, 0, w, h);
     for (let k = 0; k < 2200; k++) { g.fillStyle = `rgba(110,98,78,${rand() * 0.05})`; g.fillRect(rand() * w, rand() * h, 1 + rand() * 2.5, 1); }
     g.strokeStyle = C.linen; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
-    const s = SERIES[p.s];
+    const s = KINDS[p.s];
     g.fillStyle = '#857C6D'; g.font = '300 66px Manrope'; g.textBaseline = 'alphabetic'; // 큰 글자 대비 3:1 이상
     g.fillText(String(p.i + 1).padStart(2, '0'), 64, 124);
     g.fillStyle = s.color; g.font = '500 30px "Noto Serif KR"'; g.textAlign = 'right';
@@ -85,9 +91,16 @@ export async function initSpiral(stage) {
     for (const word of words) { const t = cur ? cur + ' ' + word : word; if (g.measureText(t).width > w - 128 && cur) { lines.push(cur); cur = word; } else cur = t; }
     lines.push(cur);
     lines.slice(0, 3).forEach((l, k) => g.fillText(l, 64, 262 + k * 96));
+    if (p.therefore && lines.length < 3) { // '그러므로' 한 줄. 넘치면 말줄임
+      g.fillStyle = C.caption; g.font = '400 34px "Noto Serif KR"';
+      const room = lines.length === 1 ? 3 : 2, out = []; let t = '';
+      for (const word of p.therefore.split(' ')) { const n = t ? t + ' ' + word : word; if (t && g.measureText(n).width > w - 128) { out.push(t); t = word; } else t = n; }
+      out.push(t); if (out.length > room) { out.length = room; out[room - 1] += '…'; }
+      out.forEach((l, k) => g.fillText(l, 64, 262 + lines.length * 96 - 26 + k * 50));
+    }
     g.fillStyle = C.linen; g.fillRect(64, h - 112, w - 128, 2);
     g.fillStyle = C.caption; g.font = '400 30px Manrope'; g.fillText(p.label, 64, h - 58);
-    g.textAlign = 'right'; g.font = '400 30px "Noto Serif KR"'; if (p.foot) g.fillText(p.foot, w - 64, h - 58);
+    g.textAlign = 'right'; g.font = '400 30px "Noto Serif KR"'; g.fillText(p.form, w - 64, h - 58);
     return tex(cv);
   }
   /* 카드 뒷면: 공책 줄. */
@@ -103,8 +116,8 @@ export async function initSpiral(stage) {
   const R = 2.9, TURN = 11, STEP = 0.3, TOP = (N - 1) * STEP;
   const RC = 3.5, CSTEP = 1.05;
   const CARD_W = 1.5, CARD_H = 0.94;
-  const sAngle = (k) => k * Math.PI / 2;
-  const COL_TOP = Math.max(0, ...POSTS.map((p) => (p.rank - 1) * 1.05));
+  const K = KINDS.length;
+  const FLOOR = -0.72;
   const cardGeo = new THREE.BoxGeometry(CARD_W, CARD_H, 0.014);
   const tabGeo = new THREE.BoxGeometry(0.3, 0.085, 0.014);
 
@@ -115,13 +128,13 @@ export async function initSpiral(stage) {
     front.userData.lo = front.map;
     const back = new THREE.MeshBasicMaterial({ map: backTex, transparent: true });
     const mesh = new THREE.Mesh(cardGeo, [edge, edge, edge, edge, front, back]);
-    const tabMat = new THREE.MeshBasicMaterial({ color: SERIES[p.s].color, transparent: true });
+    const tabMat = new THREE.MeshBasicMaterial({ color: KINDS[p.s].color, transparent: true });
     const tab = new THREE.Mesh(tabGeo, tabMat);
-    tab.position.set(-0.56 + p.s * 0.374, CARD_H / 2 + 0.036, 0); // 시리즈마다 다른 자리의 색인 탭
+    tab.position.set(-0.6 + p.s * 0.3, CARD_H / 2 + 0.036, 0); // 매체마다 다른 자리의 색인 탭
     const group = new THREE.Group(); group.add(mesh, tab); scene.add(group);
     mesh.userData.card = p.i;
     const a0 = p.i * (Math.PI * 2 / TURN);
-    return { p, group, mesh, mats: [edge, front, back, tabMat], a0, y0: p.i * STEP, a1: sAngle(p.s), y1: (p.rank - 1) * CSTEP, hover: 0, op: 1 };
+    return { p, group, mesh, mats: [edge, front, back, tabMat], a0, y0: p.i * STEP, hover: 0, op: 1 };
   });
 
   /* 실: 카드 안쪽 가장자리에서 연필까지 */
@@ -129,11 +142,11 @@ export async function initSpiral(stage) {
   const tPos = new Float32Array(N * 6), tCol = new Float32Array(N * 8);
   threadGeo.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
   threadGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 4));
-  scene.add(new THREE.LineSegments(threadGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true })));
+  const threads = new THREE.LineSegments(threadGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true }));
+  scene.add(threads);
   const taupe = new THREE.Color(C.taupe);
 
   /* 바닥: 원형으로 흐려지는 원고지 칸 */
-  const FLOOR = -0.72;
   (() => {
     const n = 2048, cv = document.createElement('canvas'); cv.width = cv.height = n;
     const g = cv.getContext('2d');
@@ -185,7 +198,7 @@ export async function initSpiral(stage) {
   }
   const faceShade = (t, base, hi) => { const f = Math.floor(((t + Math.PI / 6) % (Math.PI * 2)) / (Math.PI / 3)); return f % 2 ? base : hi; };
   const tmpCol = new THREE.Color();
-  const pencilMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.0, envMapIntensity: 0.55 });
+  const pencilMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.0, envMapIntensity: 0.42 });
   // 끝부분: 심 → 나무 원뿔 → 물결 경계 → 칠한 육각
   const tipGeo = hexTube(SHARP, 120, (t, d) => Math.min(hexR(t), d * SLOPE), (t, d, r) => {
     if (r < hexR(t) - 1e-4) {
@@ -252,17 +265,77 @@ export async function initSpiral(stage) {
     scene.add(pts); return { pts, pos, n };
   })();
 
-  /* 과목별 기둥 아래 이름표 */
-  const plates = SERIES.map((s, k) => {
+  /* ───────── 매체별 보기 ─────────
+     VIEWS[v].place(p) → { pos, quat, scale }: 카드가 갈 자리.
+     cam: 카메라(az가 null이면 자유롭게 돈다), width: 화면에 담을 폭, pencil: 연필의 자리와 키. */
+  const Q = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ'));
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const maxCount = Math.max(1, ...KINDS.map((s) => s.count));
+  const line = (pts, color, opacity, loop) => {
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0 });
+    const l = loop ? new THREE.LineLoop(g, m) : new THREE.Line(g, m);
+    l.userData.full = opacity; return l;
+  };
+  function plate(text, sub, color, w = 2.4, center = false) {
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const g = cv.getContext('2d');
-    g.fillStyle = s.color; g.fillRect(0, 34, 120, 14);
-    g.fillStyle = C.ink; g.font = '400 72px "Noto Serif KR"'; g.fillText(s.name, 0, 140);
-    g.fillStyle = C.caption; g.font = '400 40px Manrope'; g.fillText(`${s.topic} · ${s.count}`, 0, 210);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshBasicMaterial({ map: tex(cv), transparent: true, opacity: 0, depthWrite: false }));
-    const a = sAngle(k);
-    m.position.set(Math.sin(a) * (RC + 1.15), FLOOR + 0.02, Math.cos(a) * (RC + 1.15));
-    m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, a, 0); // 바닥에 누워, 바깥에서 읽힌다
-    scene.add(m); return m;
+    const x = center ? 512 : 0; g.textAlign = center ? 'center' : 'left';
+    if (color) { g.fillStyle = color; g.fillRect(center ? 452 : 0, 30, 120, 14); }
+    g.fillStyle = C.ink; g.font = '400 84px "Noto Serif KR"'; g.fillText(text, x, 142);
+    if (sub) { g.fillStyle = C.caption; g.font = '400 42px Manrope'; g.fillText(sub, x, 214); }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: tex(cv), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    m.userData.full = 1; return m;
+  }
+  const DRAWERS = 1, GALAXY = 2, VIEWS = [null]; // 0은 시간의 나선
+
+  /* 1. 카드 목록함: 도서관 색인 서랍 다섯 칸. 앞에서 넘겨 보는 카드 */
+  VIEWS.push((() => {
+    // 글이 늘면 서랍이 끝없이 깊어지지 않게 카드 사이를 좁힌다
+    const gapX = 1.95, gapZ = Math.min(0.3, 3.3 / maxCount), rise = Math.min(0.17, 1.5 / maxCount), deco = [], depth = Math.max(1.5, maxCount * gapZ + 0.5), w = 1.72, h = 0.62, zf = 1.5;
+    const wall = new THREE.MeshBasicMaterial({ color: '#D9C7A6', transparent: true, opacity: 0 });
+    const inner = new THREE.MeshBasicMaterial({ color: '#C9B48F', transparent: true, opacity: 0 });
+    KINDS.forEach((s, k) => {
+      const x = (k - (K - 1) / 2) * gapX, y = FLOOR + h / 2;
+      const add = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat.clone()); m.position.set(px, py, pz); m.userData.full = 1; m.userData.solid = true; deco.push(m); return m; };
+      add(new THREE.BoxGeometry(w, h, 0.07), wall, x, y, zf);                                  // 앞판
+      add(new THREE.BoxGeometry(0.05, h * 0.8, depth), inner, x - w / 2 + 0.025, y - h * 0.1, zf - depth / 2); // 옆판
+      add(new THREE.BoxGeometry(0.05, h * 0.8, depth), inner, x + w / 2 - 0.025, y - h * 0.1, zf - depth / 2);
+      add(new THREE.BoxGeometry(w, h * 0.8, 0.05), inner, x, y - h * 0.1, zf - depth);
+      // 이름표 틀(금속)과 종이 이름표, 손잡이
+      add(new THREE.BoxGeometry(1.06, 0.33, 0.02), new THREE.MeshBasicMaterial({ color: '#8E7C5C', transparent: true }), x, y + 0.08, zf + 0.045);
+      add(new THREE.BoxGeometry(1.0, 0.27, 0.022), new THREE.MeshBasicMaterial({ color: C.sheet, transparent: true }), x, y + 0.08, zf + 0.047);
+      const t = plate(s.name, s.topic, null, 1.0, true); t.position.set(x, y + 0.095, zf + 0.062); deco.push(t);
+      const knob = add(new THREE.SphereGeometry(0.05, 20, 14), new THREE.MeshBasicMaterial({ color: '#7A6746', transparent: true }), x, y - 0.18, zf + 0.07); knob.scale.z = 0.7;
+    });
+    return {
+      deco, cam: { az: 0, elev: 0.46, y: 0.35, front: 1.6, width: 12.6, nw: 3.5, pan: 4.1, height: 4.6 },
+      pencil: { x: (K / 2) * gapX + 0.5, z: 0.6, top: 2.3 },
+      // 새 글이 앞쪽. 뒤로 갈수록 조금씩 높여 번호와 제목 줄이 보이게 한다.
+      place: (p) => { const back = KINDS[p.s].count - p.rank; return { pos: V((p.s - (K - 1) / 2) * gapX, FLOOR + 0.62 + back * rise, zf - 0.28 - back * gapZ), quat: Q(-0.2, 0, 0), scale: 1, az: 0 }; },
+    };
+  })());
+
+  /* 2. 나선 은하: 나선이 팔 다섯 개의 은하로 눕는다. 가운데 연필이 은하의 핵 */
+  VIEWS.push((() => {
+    const step = Math.min(0.66, 5.6 / maxCount), past = Math.max(1.15, 1.05 / step), reach = 1.25 + (maxCount + past) * step; // past: 마지막 카드에서 이름표까지
+    const deco = [], arm = (k, t) => { const r = 1.25 + t * step, a = k * Math.PI * 2 / K + Math.log(r) * 1.25; return V(Math.sin(a) * r, FLOOR + 0.12, Math.cos(a) * r); };
+    KINDS.forEach((s, k) => {
+      const pts = []; for (let j = 0; j <= 80; j++) pts.push(arm(k, j / 80 * (s.count + 0.3)).setY(FLOOR + 0.04));
+      if (s.count) deco.push(line(pts, s.color, 0.6));
+      const e = arm(k, s.count + past), m = plate(s.name, `${s.topic} · ${s.count}`, s.color, 2.5, true);
+      m.position.set(e.x, FLOOR + 0.05, e.z); m.rotation.set(-Math.PI / 2, 0, 0); deco.push(m);
+    });
+    return {
+      deco, cam: { az: 0, free: true, still: true, elev: 0.98, y: FLOOR - 0.75, width: Math.max(8.5, reach * 1.82), nw: Math.max(6, reach * 1.28), height: Math.max(7.6, reach * 1.67) },
+      pencil: { x: 0, z: 0, top: 1.5 },
+      // 새 글일수록 중심에서 멀다. 카드는 위를 보고 살짝 일어서 있어 앞에서 읽힌다.
+      place: (p) => { const e = arm(p.s, p.rank - 0.5); return { pos: V(e.x, FLOOR + 0.3 + p.i * 0.006, e.z), quat: Q(-1.02, 0, (p.i * 37 % 9 - 4) * 0.02), scale: Math.min(0.88, 0.5 + step * 0.6), az: 0 }; },
+    };
+  })());
+
+  VIEWS.slice(1).forEach((v) => {
+    v.at = POSTS.map((p) => v.place(p));
+    v.deco.forEach((m) => { m.visible = false; scene.add(m); });
   });
 
   /* ───────── 상태와 조작 ───────── */
@@ -276,11 +349,12 @@ export async function initSpiral(stage) {
   let seenBefore = false;
   try { seenBefore = localStorage.getItem('therefore-spiral-seen') === '1'; localStorage.setItem('therefore-spiral-seen', '1'); } catch (e) { /* 저장소를 쓸 수 없어도 그대로 동작 */ }
   const st = {
-    build: reduced || seenBefore ? N : 0, morphT: 0, mode: 0,
+    build: reduced || seenBefore ? N : 0, morphT: 0, mode: 0, view: 1, next: 0,
     az: ((N - 1) * (Math.PI * 2 / TURN)) % (Math.PI * 2) - 0.25, azV: 0, azT: null, y: reduced || seenBefore ? TOP : 0, yT: TOP, elev: 0.13, dist: 12, baseDist: 12,
     cardScale: 1, hover: -1, sel: -1, filter: -1, dragging: false, lastInput: -1e9, visible: true,
   };
 
+  const HOME_AZ = ((N - 1) * (Math.PI * 2 / TURN)) % (Math.PI * 2) - 0.25;
   function fit() {
     const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -291,23 +365,37 @@ export async function initSpiral(stage) {
     if (narrow && !st.narrow) st.az = ((N - 1) * (Math.PI * 2 / TURN)) % (Math.PI * 2); // 가장 최근 카드가 정면
     st.narrow = narrow;
     pencil.scale.set(narrow ? 0.7 : 1, 1, narrow ? 0.7 : 1);
+    st.tanH = Math.tan(hh); st.tanV = Math.tan(v);
     st.baseDist = narrow ? (R - 0.5) / Math.tan(hh) : Math.max(11.5, (R + 1.5) / Math.tan(hh));
   }
   fit(); new ResizeObserver(fit).observe(stage);
   new IntersectionObserver((e) => { st.visible = e[0].isIntersecting; }).observe(stage);
 
-  function setMode(m) {
-    st.mode = m; st.sel = -1; st.azT = null;
-    document.getElementById('mode-time').setAttribute('aria-pressed', String(m === 0));
-    document.getElementById('mode-subject').setAttribute('aria-pressed', String(m === 1));
-    ruler.hidden = m === 1;
-    if (reduced) st.morphT = m ? MORPH_TOTAL : 0;
-    // 과목별 기둥은 두 기둥 사이에서 바라본다(정면에 기둥이 서서 연필을 가리지 않게).
-    if (m === 1) { const q = Math.PI / 2; st.azT = Math.round((st.az - q / 2) / q) * q + q / 2; setTimeout(() => { if (st.mode === 1 && st.sel < 0) st.azT = null; }, 1600); }
+  const viewButtons = [...picker.querySelectorAll('[data-view]')];
+  function enter(v) { // v번 보기로 펼친다
+    st.view = v; st.mode = 1; st.panT = VIEWS[v].cam.pan ?? 0; // 휴대폰에서는 가장 최근 달·마지막 서랍부터
+    const c = VIEWS[v].cam; st.azT = c.az;
+    if (c.free) setTimeout(() => { if (st.mode === 1 && st.view === v && st.sel < 0) st.azT = null; }, 1600);
+    if (reduced) st.morphT = MORPH_TOTAL;
+  }
+  const hintEl = stage.querySelector('.hint'), hintHome = hintEl.innerHTML;
+  function setView(v) {
+    hintEl.innerHTML = v ? '드래그해 둘러보기<br>카드를 누르면 가까이 봅니다' : hintHome;
+    st.sel = -1; sharpen(-1); st.azT = null; st.next = 0;
+    viewButtons.forEach((b) => { b.setAttribute('aria-checked', String(+b.dataset.view === v)); b.tabIndex = +b.dataset.view === v ? 0 : -1; });
+    ruler.hidden = v > 0; stage.classList.toggle('flat', v > 0);
+    if (v === 0) { st.mode = 0; st.yT = TOP; st.azT = HOME_AZ; if (reduced) st.morphT = 0; setTimeout(() => { if (st.mode === 0 && st.sel < 0) st.azT = null; }, 1600); }
+    else if (st.morphT > 0.05 && st.view !== v && !reduced) { st.mode = 0; st.next = v; } // 다른 보기에서 올 때는 나선을 거쳐 간다
+    else enter(v);
     showPanel(null);
   }
-  document.getElementById('mode-time').onclick = () => setMode(0);
-  document.getElementById('mode-subject').onclick = () => setMode(1);
+  viewButtons.forEach((b, i) => {
+    b.onclick = () => setView(+b.dataset.view);
+    b.onkeydown = (e) => { // 라디오 묶음처럼 화살표로 옮긴다
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); const n = viewButtons[(i + d + viewButtons.length) % viewButtons.length]; n.focus(); n.click();
+    };
+  });
   legend.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const k = +b.dataset.k; st.filter = st.filter === k ? -1 : k;
@@ -326,10 +414,11 @@ export async function initSpiral(stage) {
     sharpen(i);
     ruler.hidden = st.mode === 1 || (st.narrow && i >= 0); // 휴대폰에서 카드를 고른 동안은 자를 숨긴다
     if (i < 0) { showPanel(null); announce.textContent = ''; return; }
-    { const p = POSTS[i]; announce.textContent = `${SERIES[p.s].name}${p.sub ? ' ' + p.sub : ''}, ${p.title}, ${p.label}`; }
+    { const p = POSTS[i]; announce.textContent = `${KINDS[p.s].name}, ${p.title}, ${p.label}`; }
     const c = cards[i], k = st.mode;
-    st.azT = k ? c.a1 : c.a0;
-    st.yT = k ? c.y1 : c.y0;
+    const at = k ? VIEWS[st.view].at[i] : null;
+    st.azT = at ? at.az : c.a0;
+    st.yT = at ? at.pos.y + (st.view === DRAWERS ? 0.85 : 0) + (st.narrow ? 0.12 : 0) : c.y0;
     showPanel(c.p, true);
   }
 
@@ -338,7 +427,7 @@ export async function initSpiral(stage) {
     const bodyEl = ruler.querySelector('.body');
     let lastM = -1;
     POSTS.forEach((p) => {
-      const t = document.createElement('span'); const m = p.date.getUTCMonth();
+      const t = document.createElement('span'); const m = p.month;
       t.className = 'tick' + (m !== lastM ? ' m' : ''); t.style.bottom = `${p.i / Math.max(1, N - 1) * 100}%`; bodyEl.append(t);
       if (m !== lastM) { const l = document.createElement('span'); l.className = 'lab'; l.textContent = `${m + 1}월`; l.style.bottom = `${p.i / Math.max(1, N - 1) * 100}%`; ruler.append(l); lastM = m; }
     });
@@ -364,6 +453,7 @@ export async function initSpiral(stage) {
     if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved += Math.abs(dx) + Math.abs(dy);
       const tNow = performance.now(), vdt = Math.max(0.008, (tNow - down.t) / 1000); down.t = tNow;
+      if (st.mode && st.narrow && !VIEWS[st.view].cam.free) { if (st.sel >= 0) { st.panT = VIEWS[st.view].at[st.sel].pos.x; st.sel = -1; sharpen(-1); showPanel(null); } const pl = VIEWS[st.view].cam.pan; st.panT = clamp(st.panT - dx * 0.018, -pl, pl); down.x = e.clientX; down.y = e.clientY; return; } // 넓은 보기는 옆으로 넘긴다
       st.azV = (-dx * 0.0042) / vdt; st.az += -dx * 0.0042; st.azT = null;
       if (down.type !== 'touch' && st.mode === 0) { st.yT = clamp(st.yT + dy * 0.012, 0, TOP); }
       down.x = e.clientX; down.y = e.clientY; st.lastInput = performance.now();
@@ -390,6 +480,7 @@ export async function initSpiral(stage) {
   });
 
   /* ───────── 매 프레임 ───────── */
+  const qa = new THREE.Quaternion(), eu = new THREE.Euler(), fw = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const v3 = new THREE.Vector3(), nrm = new THREE.Vector3(), dir = new THREE.Vector3();
   let last = performance.now();
   function frame(now) {
@@ -401,38 +492,49 @@ export async function initSpiral(stage) {
     if (st.build < N) { st.build = Math.min(N, st.build + dt * 17); st.yT = Math.max(0, (st.build - 1) * STEP); }
     // 시간의 나선 ↔ 과목별 기둥
     if (!reduced) st.morphT = clamp(st.morphT + (st.mode ? dt : -dt), 0, MORPH_TOTAL);
-    const mk = st.morphT / MORPH_TOTAL;
+    if (st.next && st.morphT <= 0) { const v = st.next; st.next = 0; enter(v); }
+    const mk = st.morphT / MORPH_TOTAL, view = VIEWS[st.view], cam = view.cam;
+
+    threads.visible = mk < 0.02; // 실은 시간의 나선에만. 다른 보기에서는 고른 카드 위를 가로지른다
 
     // 카메라
     const idle = !st.dragging && now - st.lastInput > 2600;
     if (st.azT !== null) st.az = lerpAngle(st.az, st.azT, damp(0.07, dt));
-    else if (!st.dragging) { st.az += st.azV * dt; st.azV *= Math.exp(-5 * dt); if (idle && !reduced && st.sel < 0 && !st.over && !st.narrow) st.az += dt * 0.07; }
-    if (st.mode === 1 && st.sel < 0) st.yT = COL_TOP / 2; // 가장 높은 기둥의 가운데
+    else if (!st.dragging) { st.az += st.azV * dt; st.azV *= Math.exp(-5 * dt); if (idle && !reduced && st.sel < 0 && !st.over && !st.narrow && (st.mode === 0 || (cam.free && !cam.still))) st.az += dt * 0.07; }
+    if (st.mode === 1 && st.sel < 0) st.yT = cam.y;
     st.y += (st.yT - st.y) * (reduced ? 1 : damp(0.07, dt));
-    const distT = st.baseDist + (st.mode ? 7 : 0) - (st.sel >= 0 ? (st.narrow ? 2 : 4.2) : 0); // 휴대폰은 카드가 화면 폭의 약 70%가 되는 데서 멈춘다
+    const selPos = st.sel >= 0 && st.mode ? view.at[st.sel].pos : null;
+    const viewDist = Math.max((st.narrow ? cam.nw : cam.width) / 2 / st.tanH, cam.height * (st.narrow ? 1.45 : 1) / 2 / st.tanV) + (cam.front ?? (st.narrow ? 0.6 : 2.2));
+    const selDist = (st.narrow ? 6.4 : 5) + (st.view === DRAWERS ? 0.8 : 0);
+    const distT = st.mode ? (selPos ? selDist : viewDist) : st.baseDist - (st.sel >= 0 ? (st.narrow ? 2 : 4.2) : 0); // 휴대폰은 카드가 화면 폭의 약 70%가 되는 데서 멈춘다
     st.dist += (distT - st.dist) * damp(0.06, dt);
-    const elevT = st.mode ? 0.24 : (st.sel >= 0 ? 0.05 : 0.2);
+    const elevT = st.mode ? (selPos ? (st.view === GALAXY ? 0.98 : cam.elev * 0.6) : cam.elev) : (st.sel >= 0 ? 0.05 : 0.2);
     st.elev += (elevT - st.elev) * damp(0.06, dt);
     camera.position.set(Math.sin(st.az) * st.dist * Math.cos(st.elev), st.y + Math.sin(st.elev) * st.dist, Math.cos(st.az) * st.dist * Math.cos(st.elev));
-    camera.lookAt(0, st.y - (st.mode || st.sel >= 0 ? 0 : 0.9), 0);
-    scene.fog.near = st.dist - 2.5; scene.fog.far = st.dist + 11;
+    // 카드를 고르면 카메라가 그 카드를 중심으로 바라본다. 휴대폰의 넓은 보기는 옆으로 넘긴 만큼 옮긴다
+    const panX = !st.mode ? 0 : selPos ? selPos.x : cam.free ? 0 : (st.narrow ? clamp(st.panT, -cam.pan, cam.pan) : 0); st.panX = (st.panX ?? 0) + (panX - (st.panX ?? 0)) * damp(0.08, dt);
+    st.panZ = (st.panZ ?? 0) + ((selPos ? selPos.z : 0) - (st.panZ ?? 0)) * damp(0.08, dt);
+    camera.position.x += st.panX; camera.position.z += st.panZ;
+    camera.lookAt(st.panX, st.y - (st.mode || st.sel >= 0 ? 0 : 0.9), st.panZ);
+    scene.fog.near = st.dist - 2.5 + mk * 3.5; scene.fog.far = st.dist + 11 + mk * 8;
 
     // 카드
     let topY = 0;
     cards.forEach((c, i) => {
       const appear = ease(clamp(st.build - i));
       const k = ease(clamp((st.morphT - i * MORPH_STAGGER) / MORPH_DUR));
-      const a = lerpAngle(c.a0, c.a1, k);
-      const r = THREE.MathUtils.lerp(R, RC, k) + Math.sin(k * Math.PI) * 0.5;
-      let y = THREE.MathUtils.lerp(c.y0, c.y1, k) + Math.sin(k * Math.PI) * 0.2 - (1 - appear) * 1.0;
+      const at = view.at[i], a = c.a0, lift = Math.sin(k * Math.PI);
       const hv = (i === st.hover && !st.dragging) || i === st.sel ? 1 : 0;
       c.hover += (hv - c.hover) * damp(0.16, dt);
       const push = c.hover * (i === st.sel ? 0.55 : 0.3);
-      c.group.position.set(Math.sin(a) * (r + push), y, Math.cos(a) * (r + push));
-      c.group.rotation.set(0, 0, 0);
-      c.group.rotation.y = a;
-      c.group.rotateX(-0.07 * (1 - k) - Math.sin(k * Math.PI) * 0.45); // 옮겨 가는 동안만 살짝 젖혀진다
-      c.group.scale.setScalar((1 + c.hover * 0.06) * st.cardScale);
+      qa.setFromEuler(eu.set(-0.07, a, 0, 'YXZ')); qa.slerp(at.quat, k);
+      c.group.quaternion.copy(qa); if (lift > 0.001) c.group.rotateX(-lift * 0.45); // 옮겨 가는 동안만 살짝 젖혀진다
+      v3.set(Math.sin(a) * (R + lift * 0.5), c.y0 - (1 - appear), Math.cos(a) * (R + lift * 0.5)).lerp(at.pos, k); v3.y += lift * 0.35;
+      // 올린 카드는 앞으로, 서랍에서는 위로 뽑힌다
+      fw.set(0, 0, 1).applyQuaternion(qa); if (st.view === DRAWERS) fw.lerp(up, k).normalize();
+      c.group.position.copy(v3).addScaledVector(fw, push * (st.view === DRAWERS ? 1 + 0.9 * k : 1));
+      const y = v3.y, r = R;
+      c.group.scale.setScalar((1 + c.hover * 0.06) * THREE.MathUtils.lerp(st.cardScale, at.scale, k));
       const target = (st.filter < 0 || st.filter === c.p.s ? 1 : 0.1) * appear;
       c.op += (target - c.op) * damp(0.12, dt);
       for (const m of c.mats) { m.opacity = c.op; m.depthWrite = c.op > 0.95; }
@@ -440,7 +542,7 @@ export async function initSpiral(stage) {
       c.group.getWorldDirection(nrm); dir.subVectors(camera.position, c.group.position).normalize();
       const shade = 0.84 + 0.16 * Math.abs(nrm.dot(dir));
       c.mats[1].color.setScalar(shade); c.mats[2].color.setScalar(shade * 0.98);
-      if (appear > 0.01) topY = Math.max(topY, THREE.MathUtils.lerp(c.y0, c.y1, k));
+      if (appear > 0.01) topY = Math.max(topY, c.y0);
       // 실
       const ia = i * 6;
       v3.set(Math.sin(a) * (r + push - 0.02), y, Math.cos(a) * (r + push - 0.02));
@@ -453,8 +555,11 @@ export async function initSpiral(stage) {
       for (const o of [0, 4]) { tCol[i * 8 + o] = taupe.r; tCol[i * 8 + o + 1] = taupe.g; tCol[i * 8 + o + 2] = taupe.b; tCol[i * 8 + o + 3] = al; }
     });
     threadGeo.attributes.position.needsUpdate = true; threadGeo.attributes.color.needsUpdate = true;
-    layoutPencil(Math.max(topY, 0) + 0.75);
-    plates.forEach((m) => { m.material.opacity = clamp(mk * 1.6 - 0.6); });
+    const pk = ease(mk);
+    layoutPencil(THREE.MathUtils.lerp(Math.max(topY, 0) + 0.75, view.pencil.top, pk));
+    pencil.position.set(view.pencil.x * pk, 0, view.pencil.z * pk);
+    const show = clamp(mk * 1.8 - 0.8);
+    VIEWS.forEach((v, n) => { if (v) v.deco.forEach((m) => { const o = n === st.view ? show * m.userData.full : 0; m.visible = o > 0.004; m.material.opacity = o; if (m.userData.solid) m.material.depthWrite = o > 0.95; }); });
 
     // 가루
     if (!reduced) {
@@ -467,6 +572,6 @@ export async function initSpiral(stage) {
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
-  if (location.search.includes('debug')) window.__spiral = { st, select, setMode, TOP, N }; // 스크린샷 확인용
+  if (location.search.includes('debug')) window.__spiral = { st, select, setView, TOP, N }; // 스크린샷 확인용
 
 }

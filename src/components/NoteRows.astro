@@ -1,0 +1,19 @@
+---
+// 글 목록 한 벌. number: 앞에 붙는 번호를 정한다(기본은 사이트 전체 번호).
+import { byline, dateLabel, noteUrl, pad, type NoteView } from '../lib/notes';
+interface Props { notes: NoteView[]; two?: boolean; number?: (n: NoteView) => number }
+const { notes, two = false, number = (n: NoteView) => n.no } = Astro.props;
+---
+<ol class:list={['rows', { two }]}>
+  {notes.map((n) => (
+    <li>
+      <span class="n num">{pad(number(n))}</span>
+      <a href={noteUrl(n)}>
+        <span class="t">{n.data.title}</span>
+        <span class="s">{byline(n)}</span>
+        {n.data.therefore && <span class="v">{n.data.therefore}</span>}
+      </a>
+      <span class="d num">{dateLabel(n.data.date)}</span>
+    </li>
+  ))}
+</ol>
