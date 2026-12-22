@@ -8,7 +8,7 @@ export async function initSpiral(stage) {
   /* ───────── 데이터: 페이지가 data-spiral 속성으로 넘겨준다 ───────── */
   const C = { paper: '#F6F3ED', sheet: '#FBF9F4', linen: '#E4E0D6', taupe: '#A69D8D', olive: '#4F594C', ink: '#24231F', caption: '#69655F' };
   const DATA = JSON.parse(stage.dataset.spiral);
-  const SERIES = DATA.series; // [{ name, topic, color, count }]
+  const SERIES = DATA.groups; // 매체 묶음 [{ name, topic, color, count }]
   const POSTS = DATA.notes.map((n, i) => ({ ...n, i, date: new Date(n.iso + 'T00:00:00Z') })); // 오래된 글부터
   const N = POSTS.length;
   if (!N) return;
@@ -26,7 +26,7 @@ export async function initSpiral(stage) {
   function showPanel(p, chosen) {
     if (!p) p = POSTS[N - 1];
     const s = SERIES[p.s];
-    panel.innerHTML = `<p class="meta"><i style="background:${s.color}"></i>${chosen ? '' : (p.i === N - 1 ? '가장 최근 글 · ' : '')}${s.name} · ${p.ep}편</p><h3>${p.title}</h3><p class="row"><span class="num">${p.label} · No.${String(p.i + 1).padStart(2, '0')}</span><a class="hit" href="${p.url}">읽기 →</a></p>`;
+    panel.innerHTML = `<p class="meta"><i style="background:${s.color}"></i>${chosen ? '' : (p.i === N - 1 ? '가장 최근 글 · ' : '')}${s.name}${p.sub ? ' · ' + p.sub : ''}</p><h3>${p.title}</h3>${p.therefore ? `<p class="verdict">${p.therefore}</p>` : ''}<p class="row"><span class="num">${p.label} · No.${String(p.i + 1).padStart(2, '0')}</span><a class="hit" href="${p.url}">읽기 →</a></p>`;
   }
   showPanel(null);
 
@@ -87,7 +87,7 @@ export async function initSpiral(stage) {
     lines.slice(0, 3).forEach((l, k) => g.fillText(l, 64, 262 + k * 96));
     g.fillStyle = C.linen; g.fillRect(64, h - 112, w - 128, 2);
     g.fillStyle = C.caption; g.font = '400 30px Manrope'; g.fillText(p.label, 64, h - 58);
-    g.textAlign = 'right'; g.font = '400 30px "Noto Serif KR"'; g.fillText(`${p.ep}편`, w - 64, h - 58);
+    g.textAlign = 'right'; g.font = '400 30px "Noto Serif KR"'; if (p.foot) g.fillText(p.foot, w - 64, h - 58);
     return tex(cv);
   }
   /* 카드 뒷면: 공책 줄. */
@@ -104,7 +104,7 @@ export async function initSpiral(stage) {
   const RC = 3.5, CSTEP = 1.05;
   const CARD_W = 1.5, CARD_H = 0.94;
   const sAngle = (k) => k * Math.PI / 2;
-  const COL_TOP = Math.max(0, ...POSTS.map((p) => (p.ep - 1) * 1.05));
+  const COL_TOP = Math.max(0, ...POSTS.map((p) => (p.rank - 1) * 1.05));
   const cardGeo = new THREE.BoxGeometry(CARD_W, CARD_H, 0.014);
   const tabGeo = new THREE.BoxGeometry(0.3, 0.085, 0.014);
 
@@ -121,7 +121,7 @@ export async function initSpiral(stage) {
     const group = new THREE.Group(); group.add(mesh, tab); scene.add(group);
     mesh.userData.card = p.i;
     const a0 = p.i * (Math.PI * 2 / TURN);
-    return { p, group, mesh, mats: [edge, front, back, tabMat], a0, y0: p.i * STEP, a1: sAngle(p.s), y1: (p.ep - 1) * CSTEP, hover: 0, op: 1 };
+    return { p, group, mesh, mats: [edge, front, back, tabMat], a0, y0: p.i * STEP, a1: sAngle(p.s), y1: (p.rank - 1) * CSTEP, hover: 0, op: 1 };
   });
 
   /* 실: 카드 안쪽 가장자리에서 연필까지 */
@@ -326,7 +326,7 @@ export async function initSpiral(stage) {
     sharpen(i);
     ruler.hidden = st.mode === 1 || (st.narrow && i >= 0); // 휴대폰에서 카드를 고른 동안은 자를 숨긴다
     if (i < 0) { showPanel(null); announce.textContent = ''; return; }
-    { const p = POSTS[i]; announce.textContent = `${SERIES[p.s].name} ${p.ep}편, ${p.title}, ${p.label}`; }
+    { const p = POSTS[i]; announce.textContent = `${SERIES[p.s].name}${p.sub ? ' ' + p.sub : ''}, ${p.title}, ${p.label}`; }
     const c = cards[i], k = st.mode;
     st.azT = k ? c.a1 : c.a0;
     st.yT = k ? c.y1 : c.y0;
