@@ -23,3 +23,9 @@
 - 로컬 확인: `python3 -m http.server`로 열고, jsDelivr가 막힌 환경이면 three.js 요청을 `vendor/`로 돌려 준다.
 - 스크린샷: `shots/d-{build,helix,select,subject-mid,subject}-{1440,390}.png`, `shots/d-full-1440.png`.
 - 시안 C-3D(원고지가 모이는 장면)는 쓰지 않기로 했다(원고지는 2D 고정).
+
+## 시안 E: 매체별 보기 다섯 가지 (고르는 중)
+
+- `e-kinds.html`(게시용), `e-kinds.local.html`(로컬 확인용). 시안 D의 나선에서 출발해 카드가 다섯 가지 배치로 옮겨 간다.
+- 배치는 스크립트 안의 `VIEWS` 배열에 있다: 카드 자리(`place`), 카메라(`cam`), 연필 자리(`pencil`), 장식(`deco`). 고른 하나만 `src/scripts/spiral.js`로 옮기면 된다.
+- 글 30편은 모두 예시다.
