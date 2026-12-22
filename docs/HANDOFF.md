@@ -143,7 +143,7 @@ C안의 세부(제안):
 ## 6. 다음 단계
 
 1. (완료) 홈 시안 → 시안 D 나선형 교육과정 → 평가 1~10 반영 → `main` 병합.
-2. (진행) Astro 사이트 1차 제작: 브랜치 `feat/astro-site`. 예시 글 30편, 예시 연재 4개. 화면은 `docs/screens/`.
+2. (완료) Astro 사이트 1차 제작과 배포(https://therefore-seven.vercel.app). 화면은 `docs/screens/`.
 3. 남은 일
    - (완료) `feat/astro-site`를 `main`에 병합.
    - (완료) Vercel 배포: https://therefore-seven.vercel.app , `main`에 올리면 자동 배포. 주소는 `astro.config.mjs`의 `site`에 기본값으로 넣었다.
