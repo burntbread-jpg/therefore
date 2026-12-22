@@ -9,5 +9,5 @@ const cells = ROWS.flatMap((r) => [...r.padEnd(12, ' ')]);
   <div class="grid" aria-hidden="true">
     {cells.map((ch) => ch === ' ' ? <span></span> : ch === '.' ? <span class="pt">.</span> : <span>{ch}</span>)}
   </div>
-  <p class="sub">영화와 영상, 책과 음악, 그리고 거기서 나온 생각을 적어 두는 곳.</p>
+  <p class="sub">보고 읽고 들은 것에 ‘그러므로’로 시작하는 한 줄을 붙여 두는 곳.</p>
 </section>

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { KINDS } from '../lib/kinds';
 interface Props { title?: string; description?: string }
-const { title, description = '영화와 영상, 책과 음악, 그리고 거기서 나온 생각을 적어 두는 곳. 인생은 초등학교에서 배운 것의 복습이란다.' } = Astro.props;
+const { title, description = '보고 읽고 들은 것에 ‘그러므로’로 시작하는 한 줄을 붙여 두는 곳. 인생은 초등학교에서 배운 것의 복습이란다.' } = Astro.props;
 const fullTitle = title ? `${title} — THEREFORE` : 'THEREFORE · 그러므로';
 const more = [['/archive/', '전체 글'], ['/works/', '작품'], ['/series/', '연재'], ['/about/', '소개'], ['/rss.xml', 'RSS']];
 const path = Astro.url.pathname;
