@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "id": "million-dollar-baby",
+    "kind": "film",
+    "title": "밀리언 달러 베이비",
+    "original": "Million Dollar Baby",
+    "creator": "클린트 이스트우드",
+    "year": 2004,
+    "length": "132분",
+    "poster": "/works/million-dollar-baby/poster.webp",
+    "rights": "Warner Bros.",
+    "ratings": {
+      "imdb": {
+        "score": 8.1,
+        "rank": 191,
+        "asOf": "2026년 12월"
+      },
+      "leeDongjin": 10,
+      "parkPyeongsik": 9
+    }
+  }
+]

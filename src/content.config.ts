@@ -33,6 +33,14 @@ const works = defineCollection({
     venue: z.string().optional(),      // 실황 공연장
     performed: z.string().optional(),  // 실황 날짜
     url: z.string().url().optional(),
+    poster: z.string().startsWith('/works/').optional(), // public/ 아래 2:3 이미지
+    rights: z.string().optional(),                       // 포스터·스틸의 권리자
+    // 영화만. 모두 10점 만점. 검색으로 확인된 것만 적고, 이 세 가지 말고는 붙이지 않는다.
+    ratings: z.object({
+      imdb: z.object({ score: z.number().min(0).max(10), rank: z.number().int().min(1).max(250).optional(), asOf: z.string() }).optional(),
+      leeDongjin: z.number().min(0).max(10).optional(),
+      parkPyeongsik: z.number().min(0).max(10).optional(),
+    }).strict().optional(),
   }).strict(),
 });
 
@@ -48,6 +56,7 @@ const notes = defineCollection({
     therefore: z.string().optional(),    // '그러므로'로 시작하는 판결 한 줄. 목록과 3D 카드에 나온다
     revisit: z.boolean().default(false), // 같은 작품을 다시 보고 쓴 글
     spoiler: z.boolean().default(false),
+    rating: z.number().min(0).max(10).multipleOf(0.5).optional(), // THEREFORE 별점(10점 만점). 글 끝에 나온다
     series: reference('series').optional(),
     format: z.enum(['essay', 'memo']).default('essay'),
     summary: z.string().optional(),

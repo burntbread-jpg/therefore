@@ -1,0 +1,6 @@
+---
+// 10점 만점의 점수를 별 다섯 개로 보여 준다.
+interface Props { score: number; label: string; size?: 'm' | 'l' }
+const { score, label, size = 'm' } = Astro.props;
+---
+<span class:list={['stars', size]} role="img" aria-label={`${label} 10점 만점에 ${score}점`}><i style={`width:${score * 10}%`}>★★★★★</i>★★★★★</span>

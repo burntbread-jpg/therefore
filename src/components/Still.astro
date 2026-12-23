@@ -1,0 +1,9 @@
+---
+// 본문 사이에 넓게 놓는 영화 장면. 비평에 필요한 한두 장만 쓴다.
+interface Props { src: string; alt: string; caption?: string; rights?: string; width: number; height: number }
+const { src, alt, caption, rights, width, height } = Astro.props;
+---
+<figure class="still">
+  <img src={src} alt={alt} width={width} height={height} loading="lazy" />
+  {(caption || rights) && <figcaption>{caption}{rights && <span>© {rights}</span>}</figcaption>}
+</figure>

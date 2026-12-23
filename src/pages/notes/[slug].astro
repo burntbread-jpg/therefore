@@ -2,6 +2,8 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import NoteRows from '../../components/NoteRows.astro';
+import FilmHead from '../../components/FilmHead.astro';
+import Stars from '../../components/Stars.astro';
 import WorkFacts from '../../components/WorkFacts.astro';
 import { kindOf } from '../../lib/kinds';
 import { publicNotes, dateLabel, noteUrl, formatLabel, type NoteView } from '../../lib/notes';
@@ -19,10 +21,24 @@ const { Content } = await render(note);
 const s = note.seriesEntry, w = note.workEntry, kind = kindOf(note.data.kind);
 // 같은 작품에 대해 쓴 다른 글(다시 보기)
 const others = w ? (await publicNotes()).filter((n) => n.workEntry?.id === w.id && n.id !== note.id) : [];
+const film = w?.data.kind === 'film' && w.data.poster ? w : undefined;
 ---
 <Base title={note.data.title} description={note.data.summary ?? `${note.data.title} — THEREFORE`}>
-  <article class="wrap narrow">
-    <header class="note-head">
+  <article class:list={['wrap', { narrow: !film }]}>
+    <header class:list={['note-head', { film }]}>
+      {film ? (
+        <FilmHead work={film} title={note.data.title}>
+          <p class="meta">
+            <i style={`background:${kind.color}`}></i><a class="hit" href={kind.path}>{kind.name}</a>
+            {s && <span><a class="hit" href={`/series/${s.id}/`}>{s.data.name}</a> {note.ep}편</span>}
+            {note.data.revisit && <span>{kind.again}</span>}
+            <span>{formatLabel[note.data.format]}</span>
+            <span class="num">{dateLabel(note.data.date)}</span>
+            {note.data.sample && <span>예시 글</span>}
+          </p>
+        </FilmHead>
+      ) : (
+        <>
       <p class="meta">
         <i style={`background:${kind.color}`}></i><a class="hit" href={kind.path}>{kind.name}</a>
         {s && <span><a class="hit" href={`/series/${s.id}/`}>{s.data.name}</a> {note.ep}편</span>}
@@ -33,10 +49,16 @@ const others = w ? (await publicNotes()).filter((n) => n.workEntry?.id === w.id 
       <h1>{note.data.title}</h1>
       {note.data.summary && <p class="summary">{note.data.summary}</p>}
       <p class="date"><span class="num">{dateLabel(note.data.date)}</span><span class="num">No.{String(note.no).padStart(2, '0')}</span></p>
+        </>
+      )}
     </header>
-    {w && <WorkFacts work={w} link />}
+    {w && !film && <WorkFacts work={w} link />}
+    <div class={film ? 'column' : undefined}>
     {note.data.spoiler && <p class="spoiler">결말을 포함한 줄거리가 나옵니다.</p>}
     <div class="prose"><Content /></div>
+    {note.data.rating !== undefined && (
+      <p class="verdict-stars"><b>THEREFORE</b><span><Stars score={note.data.rating} label="THEREFORE 별점" size="l" /><em>{note.data.rating}</em></span></p>
+    )}
     {others.length > 0 && (
       <section class="group">
         <h2>같은 작품에 대해 쓴 글</h2>
@@ -52,5 +74,6 @@ const others = w ? (await publicNotes()).filter((n) => n.workEntry?.id === w.id 
       )}
       <p class="back">{s ? <a class="hit" href={`/series/${s.id}/`}>{s.data.name} 목차</a> : <a class="hit" href={kind.path}>{kind.name} 글 모두</a>}</p>
     </footer>
+    </div>
   </article>
 </Base>

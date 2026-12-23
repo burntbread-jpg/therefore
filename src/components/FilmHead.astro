@@ -1,0 +1,29 @@
+---
+// 영화 글의 머리: 포스터 옆에 제목, 작품 정보, 평점을 모은다.
+import Stars from './Stars.astro';
+import { workUrl, type Work } from '../lib/notes';
+interface Props { work: Work; title: string }
+const { work, title } = Astro.props;
+const d = work.data, r = d.ratings;
+---
+<div class="film-head">
+  <img class="poster" src={d.poster} width="1200" height="1800" alt={`${d.title} 포스터`} fetchpriority="high" />
+  <div>
+    <slot />
+    <h1>{title}</h1>
+    <p class="film-title"><a class="hit" href={workUrl(work)}>{d.title}</a>{d.original && <span lang="en">{d.original}</span>}</p>
+    <dl class="film-facts">
+      <dt>감독</dt><dd>{d.creator}</dd>
+      {d.year && <><dt>연도</dt><dd>{d.year}</dd></>}
+      {d.length && <><dt>길이</dt><dd>{d.length}</dd></>}
+    </dl>
+    {r && (
+      <div class="ratings">
+        {r.imdb && <div><small>IMDb</small><b>{r.imdb.score.toFixed(1)}</b>{r.imdb.rank && <em title={`${r.imdb.asOf} 기준`}>Top 250 {r.imdb.rank}위</em>}</div>}
+        {r.leeDongjin !== undefined && <div><small>이동진</small><Stars score={r.leeDongjin} label="이동진" /><em>{r.leeDongjin}</em></div>}
+        {r.parkPyeongsik !== undefined && <div><small>박평식</small><Stars score={r.parkPyeongsik} label="박평식" /><em>{r.parkPyeongsik}</em></div>}
+      </div>
+    )}
+    {r?.imdb && <p class="as-of">10점 만점. IMDb는 {r.imdb.asOf} 기준</p>}
+  </div>
+</div>

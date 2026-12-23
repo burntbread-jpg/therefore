@@ -58,6 +58,7 @@ summary: "목록과 글 머리에 나오는 한두 줄 소개"
   ```
 
   필수는 `id`, `kind`, `title`, `creator`. 선택은 `original`(원제) `form`(음반·실황 등) `year` `length` `publisher` `translator` `venue` `performed` `url`.
+- 영화는 작품에 `poster`(`public/works/<id>/`의 2:3 이미지), `rights`, `ratings`(`imdb`의 `score`·`rank`·`asOf`, `leeDongjin`, `parkPyeongsik`)를, 글 머리말에 `rating`(THEREFORE 별점)을 더할 수 있다. 모두 10점 만점. `poster`가 있으면 포스터형 머리로 바뀐다. 본문 사이 장면은 `<Still />`로 넣는다(예: `million-dollar-baby.mdx`).
 - 작품이 하나도 없는 동안 빌드 기록에 `The collection "works" does not exist or is empty`가 나오는 것은 정상이다.
 - 회차(몇 편)와 글 번호는 날짜 순서로 자동으로 붙는다.
 - 연재는 `src/content/series.json`에서 추가·수정한다. 색은 종이 위 대비 4.5:1 이상인 짙은 색만 쓴다.
