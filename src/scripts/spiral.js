@@ -516,6 +516,11 @@ export async function initSpiral(stage) {
     st.panZ = (st.panZ ?? 0) + ((selPos ? selPos.z : 0) - (st.panZ ?? 0)) * damp(0.08, dt);
     camera.position.x += st.panX; camera.position.z += st.panZ;
     camera.lookAt(st.panX, st.y - (st.mode || st.sel >= 0 ? 0 : 0.9), st.panZ);
+    // 휴대폰은 아래 글 정보가 장면을 가리므로, 전체를 볼 때 화면을 그만큼 위로 올린다
+    const liftT = st.narrow && st.mode && !selPos ? (cam.free ? 70 : 100) : 0;
+    st.lift = (st.lift ?? 0) + (liftT - (st.lift ?? 0)) * damp(0.08, dt);
+    if (st.lift > 0.5) camera.setViewOffset(stage.clientWidth, stage.clientHeight, 0, st.lift, stage.clientWidth, stage.clientHeight);
+    else if (camera.view?.enabled) camera.clearViewOffset();
     scene.fog.near = st.dist - 2.5 + mk * 3.5; scene.fog.far = st.dist + 11 + mk * 8;
 
     // 카드
