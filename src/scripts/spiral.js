@@ -360,13 +360,13 @@ export async function initSpiral(stage) {
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     const v = THREE.MathUtils.degToRad(camera.fov) / 2, hh = Math.atan(Math.tan(v) * camera.aspect);
     // 휴대폰처럼 좁은 화면: 나선 양옆이 조금 잘리더라도 앞쪽 카드가 화면 폭의 절반 가까이 되게.
-    const narrow = camera.aspect < 0.8;
+    const narrow = w <= 720;
     st.cardScale = narrow ? 1.15 : 1;
     if (narrow && !st.narrow) st.az = ((N - 1) * (Math.PI * 2 / TURN)) % (Math.PI * 2); // 가장 최근 카드가 정면
     st.narrow = narrow;
     pencil.scale.set(narrow ? 0.7 : 1, 1, narrow ? 0.7 : 1);
     st.tanH = Math.tan(hh); st.tanV = Math.tan(v);
-    st.baseDist = narrow ? (R - 0.5) / Math.tan(hh) : Math.max(11.5, (R + 1.5) / Math.tan(hh));
+    st.baseDist = narrow ? (R - 0.5) / Math.tan(hh) * 0.86 : Math.max(11.5, (R + 1.5) / Math.tan(hh));
   }
   fit(); new ResizeObserver(fit).observe(stage);
   new IntersectionObserver((e) => { st.visible = e[0].isIntersecting; }).observe(stage);
@@ -380,7 +380,7 @@ export async function initSpiral(stage) {
   }
   const hintEl = stage.querySelector('.hint'), hintHome = hintEl.innerHTML;
   function setView(v) {
-    hintEl.innerHTML = v ? '드래그해 둘러보기<br>카드를 누르면 가까이 봅니다' : hintHome;
+    hintEl.innerHTML = v ? '<span>드래그해 둘러보기<br></span>카드를 누르면 글로 넘어갑니다' : hintHome;
     st.sel = -1; sharpen(-1); st.azT = null; st.next = 0;
     viewButtons.forEach((b) => { b.setAttribute('aria-checked', String(+b.dataset.view === v)); b.tabIndex = +b.dataset.view === v ? 0 : -1; });
     ruler.hidden = v > 0; stage.classList.toggle('flat', v > 0);
@@ -404,10 +404,12 @@ export async function initSpiral(stage) {
   });
 
   let hiCard = -1;
-  function sharpen(i) { // 고른 카드만 선명한 그림으로, 이전 것은 원래대로 돌리고 메모리를 비운다
+  function sharpen(i) { if (i < 0 && st.narrow) i = N - 1; // 휴대폰에서는 정면의 최근 카드가 곧 글 정보라 늘 선명하게
+    // 고른 카드만 선명한 그림으로, 이전 것은 원래대로 돌리고 메모리를 비운다
     if (hiCard >= 0 && hiCard !== i) { const m = cards[hiCard].mats[1]; m.map.dispose(); m.map = m.userData.lo; m.needsUpdate = true; hiCard = -1; }
     if (i >= 0 && hiCard !== i) { const m = cards[i].mats[1]; m.map = frontTexture(cards[i].p, 1024); m.needsUpdate = true; hiCard = i; }
   }
+  sharpen(-1);
   const announce = stage.querySelector('.announce');
   function select(i) {
     st.sel = i;
@@ -443,7 +445,7 @@ export async function initSpiral(stage) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObjects(meshes)[0];
+    const hit = ray.intersectObjects(meshes).find((h) => st.filter < 0 || cards[h.object.userData.card].p.s === st.filter); // 걸러서 흐려진 카드는 지나친다
     return hit ? hit.object.userData.card : -1;
   }
   const cvs = renderer.domElement;
@@ -464,7 +466,12 @@ export async function initSpiral(stage) {
   });
   const release = (e) => {
     if (!down) return;
-    if (down.moved < 6) select(pick(e));
+    if (down.moved < (down.type === 'touch' ? 12 : 6)) {
+      const i = pick(e);
+      if (i < 0) select(-1);
+      else if (e.metaKey || e.ctrlKey) window.open(POSTS[i].url, '_blank', 'noopener');
+      else location.href = POSTS[i].url; // 카드를 누르면 바로 글로
+    }
     down = null; st.dragging = false; cvs.classList.remove('grabbing'); st.lastInput = performance.now();
   };
   cvs.addEventListener('pointerup', release);
@@ -476,7 +483,8 @@ export async function initSpiral(stage) {
       e.preventDefault();
       const cur = st.sel >= 0 ? st.sel : (e.key === 'ArrowDown' ? N - 1 : N - 2);
       select(clamp(cur + (e.key === 'ArrowUp' ? 1 : -1), 0, N - 1));
-    } else if (e.key === 'Escape') select(-1);
+    } else if (e.key === 'Enter' && e.target === stage && st.sel >= 0) location.href = POSTS[st.sel].url;
+    else if (e.key === 'Escape') select(-1);
   });
 
   /* ───────── 매 프레임 ───────── */
@@ -504,7 +512,7 @@ export async function initSpiral(stage) {
     if (st.mode === 1 && st.sel < 0) st.yT = cam.y;
     st.y += (st.yT - st.y) * (reduced ? 1 : damp(0.07, dt));
     const selPos = st.sel >= 0 && st.mode ? view.at[st.sel].pos : null;
-    const viewDist = Math.max((st.narrow ? cam.nw : cam.width) / 2 / st.tanH, cam.height * (st.narrow ? 1.45 : 1) / 2 / st.tanV) + (cam.front ?? (st.narrow ? 0.6 : 2.2));
+    const viewDist = Math.max((st.narrow ? cam.nw : cam.width) / 2 / st.tanH, cam.height * (st.narrow ? (cam.free ? 1.1 : 1.45) : 1) / 2 / st.tanV) + (cam.front ?? (st.narrow ? 0.6 : 2.2));
     const selDist = (st.narrow ? 6.4 : 5) + (st.view === DRAWERS ? 0.8 : 0);
     const distT = st.mode ? (selPos ? selDist : viewDist) : st.baseDist - (st.sel >= 0 ? (st.narrow ? 2 : 4.2) : 0); // 휴대폰은 카드가 화면 폭의 약 70%가 되는 데서 멈춘다
     st.dist += (distT - st.dist) * damp(0.06, dt);
@@ -516,8 +524,8 @@ export async function initSpiral(stage) {
     st.panZ = (st.panZ ?? 0) + ((selPos ? selPos.z : 0) - (st.panZ ?? 0)) * damp(0.08, dt);
     camera.position.x += st.panX; camera.position.z += st.panZ;
     camera.lookAt(st.panX, st.y - (st.mode || st.sel >= 0 ? 0 : 0.9), st.panZ);
-    // 휴대폰은 아래 글 정보가 장면을 가리므로, 전체를 볼 때 화면을 그만큼 위로 올린다
-    const liftT = st.narrow && st.mode && !selPos ? (cam.free ? 70 : 100) : 0;
+    // 휴대폰은 장면이 아래로 치우쳐 보이므로 조금 올린다
+    const liftT = st.narrow && !selPos ? (!st.mode ? 30 : cam.free ? 10 : 40) : 0;
     st.lift = (st.lift ?? 0) + (liftT - (st.lift ?? 0)) * damp(0.08, dt);
     if (st.lift > 0.5) camera.setViewOffset(stage.clientWidth, stage.clientHeight, 0, st.lift, stage.clientWidth, stage.clientHeight);
     else if (camera.view?.enabled) camera.clearViewOffset();
