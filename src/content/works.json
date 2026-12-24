@@ -18,5 +18,14 @@
       "leeDongjin": 10,
       "parkPyeongsik": 9
     }
+  },
+  {
+    "id": "blechacz-vienna-2015",
+    "kind": "music",
+    "title": "라파우 블레하츠 피아노 리사이틀",
+    "creator": "라파우 블레하츠",
+    "form": "실황",
+    "venue": "빈 콘체르트하우스 대극장",
+    "performed": "2015년 2월 16일"
   }
 ]
