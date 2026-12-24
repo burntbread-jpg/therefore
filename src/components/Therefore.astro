@@ -1,0 +1,15 @@
+---
+// 글쓴이의 별점. 별 셋을 '그러므로' 기호(∴) 모양으로 놓고, 아래 왼쪽·아래 오른쪽·위 순서로 채운다.
+import { starMeaning } from '../lib/kinds';
+import type { KindId } from '../lib/kinds';
+interface Props { stars: number; kind: KindId }
+const { stars, kind } = Astro.props;
+const at: [number, number][] = [[0, 30], [42, 30], [21, 0]]; // 채우는 순서
+---
+<div class="therefore">
+  <svg viewBox="0 0 66 55" width="82" height="68" role="img" aria-label={stars ? `별 셋 가운데 ${stars}개` : '별 없음'}>
+    {at.map(([x, y], i) => <polygon class={i < stars ? 'on' : undefined} transform={`translate(${x} ${y})`} points="12.00,1.60 14.63,8.98 22.46,9.20 16.25,13.98 18.47,21.50 12.00,17.07 5.53,21.50 7.75,13.98 1.54,9.20 9.37,8.98" />)}
+  </svg>
+  <b>THEREFORE</b>
+  <span>{starMeaning(kind, stars)}</span>
+</div>

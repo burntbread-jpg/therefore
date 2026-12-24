@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import NoteRows from '../../components/NoteRows.astro';
 import FilmHead from '../../components/FilmHead.astro';
-import Stars from '../../components/Stars.astro';
+import Therefore from '../../components/Therefore.astro';
 import WorkFacts from '../../components/WorkFacts.astro';
 import { kindOf } from '../../lib/kinds';
 import { publicNotes, dateLabel, noteUrl, formatLabel, type NoteView } from '../../lib/notes';
@@ -56,9 +56,7 @@ const film = w?.data.kind === 'film' && w.data.poster ? w : undefined;
     <div class={film ? 'column' : undefined}>
     {note.data.spoiler && <p class="spoiler">결말을 포함한 줄거리가 나옵니다.</p>}
     <div class="prose"><Content /></div>
-    {note.data.rating !== undefined && (
-      <p class="verdict-stars"><b>THEREFORE</b><span><Stars score={note.data.rating} label="THEREFORE 별점" size="l" /><em>{note.data.rating}</em></span></p>
-    )}
+    {note.data.stars !== undefined && <Therefore stars={note.data.stars} kind={note.data.kind} />}
     {others.length > 0 && (
       <section class="group">
         <h2>같은 작품에 대해 쓴 글</h2>

@@ -10,3 +10,10 @@ export const KINDS: Kind[] = [
   { id: 'essay', name: '생각', en: 'ESSAY', path: '/essays/', color: '#4F594C', creator: '', again: '다시 씀', lede: '작품에 매이지 않고 쓴 글입니다.' },
 ];
 export const kindOf = (id: KindId) => KINDS.find((k) => k.id === id)!;
+
+// THEREFORE 별 셋의 뜻. 모든 매체가 같은 잣대를 쓰고 동사만 다르다.
+const VERB: Partial<Record<KindId, [string, string, string]>> = { book: ['읽은', '읽고', '책'], music: ['들은', '듣고', '연주'], video: ['본', '보고', '영상'], film: ['본', '보고', '영화'] };
+export const starMeaning = (id: KindId, stars: number) => {
+  const [past, again, noun] = VERB[id] ?? ['본', '보고', '작품'];
+  return ['별 없음', `${past} 것이 남는 ${noun}`, `다시 ${again} 싶은 ${noun}`, `오래 지나도 다시 쓰게 되는 ${noun}`][stars];
+};

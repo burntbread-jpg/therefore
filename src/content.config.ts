@@ -56,7 +56,7 @@ const notes = defineCollection({
     therefore: z.string().optional(),    // '그러므로'로 시작하는 판결 한 줄. 목록과 3D 카드에 나온다
     revisit: z.boolean().default(false), // 같은 작품을 다시 보고 쓴 글
     spoiler: z.boolean().default(false),
-    rating: z.number().min(0).max(10).multipleOf(0.5).optional(), // THEREFORE 별점(10점 만점). 글 끝에 나온다
+    stars: z.number().int().min(0).max(3).optional(), // THEREFORE 별점(별 셋 만점, 모든 매체 공통). 글 끝에 ∴ 모양으로 나온다. 0은 '별 없음'
     series: reference('series').optional(),
     format: z.enum(['essay', 'memo']).default('essay'),
     summary: z.string().optional(),
@@ -65,7 +65,7 @@ const notes = defineCollection({
     // 세 사이트 통합 화면용(docs/FAMILY.md). 위치는 도시·지역 단위로만.
     place: z.object({ name: z.string(), lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).optional(),
     related: z.array(z.string().url()).default([]),
-  }),
+  }).strict(),
 });
 
 export const collections = { series, works, notes };
