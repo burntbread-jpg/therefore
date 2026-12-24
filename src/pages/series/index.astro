@@ -11,6 +11,7 @@ const series = await publicSeries(notes);
       <h1>연재</h1>
       <p class="lede">같은 주제로 몇 번이고 돌아와 쓰는 글의 묶음입니다.</p>
     </header>
+    {series.length === 0 && <p class="empty">아직 올린 연재가 없습니다.</p>}
     <ol class="series-list">
       {series.map((s, k) => {
         const list = notes.filter((n) => n.seriesEntry?.id === s.id);

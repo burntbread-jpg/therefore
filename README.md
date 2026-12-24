@@ -80,4 +80,4 @@ summary: "목록과 글 머리에 나오는 한두 줄 소개"
 
 ## 현재 상태
 
-운영 중. 연재 `education`, 첫 글 「육각형론」. 결정 사항과 남은 질문은 [docs/HANDOFF.md](docs/HANDOFF.md), 시안과 평가는 `drafts/`, `docs/REVIEW-2026-11-19.md`.
+운영 중. 「육각형론」(연재 `education`)은 내렸고 나중에 다시 올린다. 결정 사항과 남은 질문은 [docs/HANDOFF.md](docs/HANDOFF.md), 시안과 평가는 `drafts/`, `docs/REVIEW-2026-11-19.md`.
