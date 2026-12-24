@@ -21,7 +21,7 @@ const { Content } = await render(note);
 const s = note.seriesEntry, w = note.workEntry, kind = kindOf(note.data.kind);
 // 같은 작품에 대해 쓴 다른 글(다시 보기)
 const others = w ? (await publicNotes()).filter((n) => n.workEntry?.id === w.id && n.id !== note.id) : [];
-const film = w?.data.kind === 'film' && w.data.poster ? w : undefined;
+const film = w?.data.poster ? w : undefined;
 ---
 <Base title={note.data.title} description={note.data.summary ?? `${note.data.title} — THEREFORE`}>
   <article class:list={['wrap', { narrow: !film }]}>

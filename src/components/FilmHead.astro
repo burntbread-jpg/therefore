@@ -1,19 +1,23 @@
 ---
-// 영화 글의 머리: 포스터 옆에 제목, 작품 정보, 평점을 모은다.
+// 이미지가 있는 평론의 머리: 포스터(공연은 사진) 옆에 제목, 작품 정보, 평점을 모은다.
 import Stars from './Stars.astro';
+import { kindOf } from '../lib/kinds';
 import { workUrl, type Work } from '../lib/notes';
 interface Props { work: Work; title: string }
 const { work, title } = Astro.props;
 const d = work.data, r = d.ratings;
 ---
 <div class="film-head">
-  <img class="poster" src={d.poster} width="1200" height="1800" alt={`${d.title} 포스터`} fetchpriority="high" />
+  <img class="poster" src={d.poster} width="1200" height="1800" alt={d.posterAlt ?? `${d.title} 포스터`} fetchpriority="high" />
   <div>
     <slot />
     <h1>{title}</h1>
     <p class="film-title"><a class="hit" href={workUrl(work)}>{d.title}</a>{d.original && <span lang="en">{d.original}</span>}</p>
     <dl class="film-facts">
-      <dt>감독</dt><dd>{d.creator}</dd>
+      <dt>{kindOf(d.kind).creator}</dt><dd>{d.creator}</dd>
+      {d.performed && <><dt>날짜</dt><dd>{d.performed}</dd></>}
+      {d.venue && <><dt>장소</dt><dd>{d.venue}</dd></>}
+      {d.program && <><dt>곡목</dt><dd>{d.program.map((x) => <span>{x}</span>)}</dd></>}
       {d.year && <><dt>연도</dt><dd>{d.year}</dd></>}
       {d.length && <><dt>길이</dt><dd>{d.length}</dd></>}
     </dl>
