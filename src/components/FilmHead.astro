@@ -7,8 +7,8 @@ interface Props { work: Work; title: string }
 const { work, title } = Astro.props;
 const d = work.data, r = d.ratings;
 ---
-<div class="film-head">
-  <img class:list={['poster', { photo: d.posterAlt }]} src={d.poster} width="1200" height="1800" alt={d.posterAlt ?? `${d.title} 포스터`} fetchpriority="high" />
+<div class:list={['film-head', { 'with-photo': d.posterAlt }]}>
+  <img class:list={['poster', { photo: d.posterAlt }]} src={d.poster} width={d.posterAlt ? 1920 : 1200} height={d.posterAlt ? 1920 : 1800} alt={d.posterAlt ?? `${d.title} 포스터`} fetchpriority="high" />
   <div>
     <slot />
     <h1>{title}</h1>

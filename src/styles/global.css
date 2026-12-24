@@ -148,6 +148,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .note-head.film { padding-block: 48px 64px; }
 .film-head { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: end; }
 .film-head .poster { width: 100%; height: auto; display: block; }
+@media (min-width: 721px) { .film-head.with-photo { grid-template-columns: minmax(0, 520px) 1fr; } }
 .film-title { font-size: 15px; color: var(--caption); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 0 10px; }
 .film-title a { color: var(--ink); border-bottom: 1px solid var(--taupe); }
 .film-facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 20px; font-size: 14px; margin: 30px 0 26px; }
@@ -257,7 +258,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .note-head.film { padding-block: 16px 36px; }
   .film-head { grid-template-columns: 1fr; gap: 26px; }
   .film-head .poster { width: 62%; }
-  .film-head .poster.photo { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 100%; } /* 포스터가 아닌 사진은 화면 끝까지 */
+  .film-head .poster.photo { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); } /* 포스터가 아닌 사진은 자르지 않고 화면 끝까지 */
   .ratings > div { padding-left: 10px; }
   .ratings em { display: block; margin-left: 0; }
   .ratings .stars { font-size: 14px; letter-spacing: 1px; line-height: 2.2; margin-right: -1px; }
