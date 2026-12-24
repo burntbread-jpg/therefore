@@ -10,7 +10,7 @@ const data = {
     title: n.data.title, s: KINDS.findIndex((k) => k.id === n.data.kind), rank: n.rank,
     form: n.data.revisit ? kindOf(n.data.kind).again : n.workEntry?.data.form ?? (n.seriesEntry ? `${n.ep}편` : formatLabel[n.data.format]),
     sub: n.workEntry?.data.title ?? (n.seriesEntry ? `${n.seriesEntry.data.name} ${n.ep}편` : ''),
-    label: dateLabel(n.data.date), month: n.data.date.getUTCMonth(), url: noteUrl(n), therefore: n.data.therefore,
+    label: dateLabel(n.data.date), month: n.data.date.getUTCMonth(), year: n.data.date.getUTCFullYear(), url: noteUrl(n), therefore: n.data.therefore,
   })),
 };
 const sample = notes.some((n) => n.data.sample);

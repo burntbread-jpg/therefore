@@ -34,6 +34,7 @@ const film = w?.data.poster ? w : undefined;
             {note.data.revisit && <span>{kind.again}</span>}
             <span>{formatLabel[note.data.format]}</span>
             <span class="num">{dateLabel(note.data.date)}</span>
+            {note.data.revised && <span class="num">{dateLabel(note.data.revised)} 고침</span>}
             {note.data.sample && <span>예시 글</span>}
           </p>
         </FilmHead>
@@ -48,7 +49,7 @@ const film = w?.data.poster ? w : undefined;
       </p>
       <h1>{note.data.title}</h1>
       {note.data.summary && <p class="summary">{note.data.summary}</p>}
-      <p class="date"><span class="num">{dateLabel(note.data.date)}</span><span class="num">No.{String(note.no).padStart(2, '0')}</span></p>
+      <p class="date"><span class="num">{dateLabel(note.data.date)}{note.data.revised && ` · ${dateLabel(note.data.revised)} 고침`}</span><span class="num">No.{String(note.no).padStart(2, '0')}</span></p>
         </>
       )}
     </header>

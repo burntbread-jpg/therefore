@@ -52,7 +52,8 @@ const notes = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/notes' }),
   schema: z.object({
     title: z.string(),
-    date: z.coerce.date(),
+    date: z.coerce.date(),               // 처음 쓴 날. 순서와 번호가 여기서 나온다
+    revised: z.coerce.date().optional(), // 옛 글을 다시 다듬어 올린 날
     kind: z.enum(KIND_IDS).default('essay'),
     work: reference('works').optional(), // 평론이면 작품 기록의 id
     therefore: z.string().optional(),    // '그러므로'로 시작하는 판결 한 줄. 목록과 3D 카드에 나온다

@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
     title: 'THEREFORE · 그러므로',
     description: '인생은 초등학교에서 배운 것의 복습이란다.',
     site: context.site!,
-    items: notes.map((n) => ({ title: n.data.title, pubDate: n.data.date, description: n.data.summary ?? n.data.therefore ?? '', link: noteUrl(n), categories: [kindOf(n.data.kind).name, ...(n.seriesEntry ? [n.seriesEntry.data.name] : [])] })),
+    items: notes.map((n) => ({ title: n.data.title, pubDate: n.data.revised ?? n.data.date, description: n.data.summary ?? n.data.therefore ?? '', link: noteUrl(n), categories: [kindOf(n.data.kind).name, ...(n.seriesEntry ? [n.seriesEntry.data.name] : [])] })),
     customData: '<language>ko</language>',
   });
 }

@@ -428,10 +428,11 @@ export async function initSpiral(stage) {
   (() => {
     const bodyEl = ruler.querySelector('.body');
     let lastM = -1;
+    const manyYears = POSTS.some((p) => p.year !== POSTS[0].year); // 여러 해에 걸치면 연도도 적는다
     POSTS.forEach((p) => {
-      const t = document.createElement('span'); const m = p.month;
+      const t = document.createElement('span'); const m = p.year * 12 + p.month;
       t.className = 'tick' + (m !== lastM ? ' m' : ''); t.style.bottom = `${p.i / Math.max(1, N - 1) * 100}%`; bodyEl.append(t);
-      if (m !== lastM) { const l = document.createElement('span'); l.className = 'lab'; l.textContent = `${m + 1}월`; l.style.bottom = `${p.i / Math.max(1, N - 1) * 100}%`; ruler.append(l); lastM = m; }
+      if (m !== lastM) { const l = document.createElement('span'); l.className = 'lab'; l.textContent = manyYears ? `${p.year}.${p.month + 1}` : `${p.month + 1}월`; l.style.bottom = `${p.i / Math.max(1, N - 1) * 100}%`; ruler.append(l); lastM = m; }
     });
     const now = document.createElement('span'); now.className = 'now'; ruler.append(now); st.nowEl = now;
     const setFrom = (e) => { const r = ruler.getBoundingClientRect(); st.yT = clamp(1 - (e.clientY - r.top) / r.height) * TOP; st.sel = -1; st.azT = null; st.lastInput = performance.now(); };
