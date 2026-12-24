@@ -111,7 +111,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--caption); font-size: 14px; padding: 24px; }
 .fallback[hidden] { display: none; }
 .board-foot { display: grid; grid-template-columns: 1fr auto; gap: 16px 40px; align-items: start; padding-top: 18px; border-top: 1px solid var(--linen); }
-.board-foot p { font-size: 14px; color: var(--caption); max-width: 60ch; }
 .board-foot details { grid-column: 1 / -1; }
 .board-foot summary { cursor: pointer; font-size: 13px; color: var(--ink); width: max-content; border-bottom: 1px solid var(--linen); list-style: none; }
 .board-foot summary::-webkit-details-marker { display: none; }
@@ -242,7 +241,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .hint { left: 0; right: 0; bottom: 14px; text-align: center; pointer-events: none; }
   .hint span { display: none; }
   .board-foot { grid-template-columns: 1fr; }
-  .board-foot > p { display: none; } /* 연필에서 멀어져 엉뚱하게 읽힌다. PC에서만 */
   .rows.two { columns: 1; }
   .rows li { grid-template-columns: 32px 1fr; }
   .rows .d { grid-column: 2; }
