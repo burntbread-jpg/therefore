@@ -8,7 +8,7 @@ const { work, title } = Astro.props;
 const d = work.data, r = d.ratings;
 ---
 <div class="film-head">
-  <img class="poster" src={d.poster} width="1200" height="1800" alt={d.posterAlt ?? `${d.title} 포스터`} fetchpriority="high" />
+  <img class:list={['poster', { photo: d.posterAlt }]} src={d.poster} width="1200" height="1800" alt={d.posterAlt ?? `${d.title} 포스터`} fetchpriority="high" />
   <div>
     <slot />
     <h1>{title}</h1>

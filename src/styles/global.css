@@ -257,6 +257,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .note-head.film { padding-block: 16px 36px; }
   .film-head { grid-template-columns: 1fr; gap: 26px; }
   .film-head .poster { width: 62%; }
+  .film-head .poster.photo { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 100%; } /* 포스터가 아닌 사진은 화면 끝까지 */
   .ratings > div { padding-left: 10px; }
   .ratings em { display: block; margin-left: 0; }
   .ratings .stars { font-size: 14px; letter-spacing: 1px; line-height: 2.2; margin-right: -1px; }
