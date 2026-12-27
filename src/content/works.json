@@ -34,5 +34,15 @@
     ],
     "poster": "/works/blechacz-vienna-2015/photo.webp",
     "posterAlt": "연주를 기다리는 빈 콘체르트하우스 대극장. 무대에 스타인웨이 피아노가 놓여 있고 뒤편에 관객들이 앉아 있다"
+  },
+  {
+    "id": "a-boy-with-gundam",
+    "kind": "video",
+    "title": "소년과 건담",
+    "original": "少年とガンダム",
+    "creator": "건담 공식 채널",
+    "form": "기념 영상",
+    "year": 2026,
+    "url": "https://www.youtube.com/watch?v=Zt62nsFLqA0"
   }
 ]
