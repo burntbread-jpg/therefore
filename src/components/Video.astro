@@ -1,0 +1,8 @@
+---
+// 영상 평론의 머리. 유튜브 공식 플레이어를 그대로 불러온다(쿠키를 남기지 않는 주소).
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<div class="video">
+  <iframe src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`} title={title} allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>

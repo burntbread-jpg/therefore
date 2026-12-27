@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import NoteRows from '../../components/NoteRows.astro';
 import FilmHead from '../../components/FilmHead.astro';
 import Therefore from '../../components/Therefore.astro';
+import Video from '../../components/Video.astro';
 import WorkFacts from '../../components/WorkFacts.astro';
 import { kindOf } from '../../lib/kinds';
 import { publicNotes, dateLabel, noteUrl, formatLabel, type NoteView } from '../../lib/notes';
@@ -25,7 +26,8 @@ const film = w?.data.poster ? w : undefined;
 ---
 <Base title={note.data.title} description={note.data.summary ?? `${note.data.title} — THEREFORE`}>
   <article class:list={['wrap', { narrow: !film }]}>
-    <header class:list={['note-head', { film }]}>
+    {w?.data.youtube && <Video id={w.data.youtube} title={w.data.title} />}
+    <header class:list={['note-head', { film, 'after-video': w?.data.youtube }]}>
       {film ? (
         <FilmHead work={film} title={note.data.title}>
           <p class="meta">
