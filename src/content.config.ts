@@ -37,6 +37,7 @@ const works = defineCollection({
     youtube: z.string().regex(/^[\w-]{11}$/).optional(), // 유튜브 영상 id. 글 맨 위에 플레이어가 나온다
     poster: z.string().startsWith('/works/').optional(), // public/ 아래 2:3 포스터, 또는 정사각형 사진(posterAlt와 함께)
     posterAlt: z.string().optional(),                    // 포스터가 아니라 사진일 때의 설명
+    posterCredit: z.string().optional(),                 // 이미지 아래에 적는 출처
     rights: z.string().optional(),                       // 포스터·스틸의 권리자
     // 영화만. 모두 10점 만점. 검색으로 확인된 것만 적고, 이 세 가지 말고는 붙이지 않는다.
     ratings: z.object({

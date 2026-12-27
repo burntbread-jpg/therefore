@@ -8,7 +8,10 @@ const { work, title } = Astro.props;
 const d = work.data, r = d.ratings;
 ---
 <div class:list={['film-head', { 'with-photo': d.posterAlt }]}>
-  <img class:list={['poster', { photo: d.posterAlt }]} src={d.poster} width={d.posterAlt ? 1920 : 1200} height={d.posterAlt ? 1920 : 1800} alt={d.posterAlt ?? `${d.title} 포스터`} fetchpriority="high" />
+  <figure>
+    <img class:list={['poster', { photo: d.posterAlt }]} src={d.poster} width={d.posterAlt ? 1920 : 1200} height={d.posterAlt ? 1920 : d.kind === 'book' ? 1715 : 1800} alt={d.posterAlt ?? `${d.title} ${d.kind === 'book' ? '표지' : '포스터'}`} fetchpriority="high" />
+    {d.posterCredit && <figcaption>{d.posterCredit}</figcaption>}
+  </figure>
   <div>
     <slot />
     <h1>{title}</h1>
@@ -18,8 +21,10 @@ const d = work.data, r = d.ratings;
       {d.performed && <><dt>날짜</dt><dd>{d.performed}</dd></>}
       {d.venue && <><dt>장소</dt><dd>{d.venue}</dd></>}
       {d.program && <><dt>곡목</dt><dd>{d.program.map((x) => <span>{x}</span>)}</dd></>}
+      {d.translator && <><dt>옮긴이</dt><dd>{d.translator}</dd></>}
+      {d.kind === 'book' && d.publisher && <><dt>출판사</dt><dd>{d.publisher}</dd></>}
       {d.year && <><dt>연도</dt><dd>{d.year}</dd></>}
-      {d.length && <><dt>길이</dt><dd>{d.length}</dd></>}
+      {d.length && <><dt>{d.kind === 'book' ? '분량' : '길이'}</dt><dd>{d.length}</dd></>}
     </dl>
     {r && (
       <div class="ratings">

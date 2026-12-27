@@ -45,5 +45,18 @@
     "year": 2026,
     "url": "https://www.youtube.com/watch?v=Zt62nsFLqA0",
     "youtube": "Zt62nsFLqA0"
+  },
+  {
+    "id": "richter-monsaingeon",
+    "kind": "book",
+    "title": "리흐테르: 회고담과 음악수첩",
+    "original": "Richter: Écrits et conversations",
+    "creator": "브뤼노 몽생종",
+    "translator": "이세욱",
+    "publisher": "정원출판사",
+    "year": 2005,
+    "length": "606쪽",
+    "poster": "/works/richter-monsaingeon/cover.webp",
+    "posterCredit": "표지 이미지 © 정원출판사 (교보문고 제공)"
   }
 ]
