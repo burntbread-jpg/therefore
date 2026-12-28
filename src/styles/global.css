@@ -181,6 +181,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .therefore polygon.on { fill: var(--ink); stroke: var(--ink); }
 .therefore b { font: 500 14px/1 var(--latin); letter-spacing: .3em; margin: 20px -.3em 0 0; }
 .therefore span { font: 400 15px/1.7 var(--serif); color: var(--caption); margin-top: 8px; }
+.therefore a { font-size: 12px; color: var(--caption); border-bottom: 1px solid var(--linen); margin-top: 14px; }
+.criteria { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--linen); margin-bottom: 48px; scroll-margin-top: 24px; }
+.criteria h2 { font: 400 22px/1.5 var(--serif); margin-bottom: 10px; }
+.criteria dl { margin-top: 18px; display: grid; gap: 8px; }
+.criteria dl div { display: grid; grid-template-columns: 72px 1fr; align-items: baseline; }
+.criteria dt { letter-spacing: 3px; }
+.criteria dd { margin: 0; }
 
 /* 시리즈 목록 */
 .series-list > li { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 0 40px; padding: 36px 0; border-bottom: 1px solid var(--linen); }
