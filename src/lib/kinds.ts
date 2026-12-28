@@ -11,9 +11,9 @@ export const KINDS: Kind[] = [
 ];
 export const kindOf = (id: KindId) => KINDS.find((k) => k.id === id)!;
 
-// THEREFORE 별의 뜻. 미슐랭에 준한다: 별 하나도 드문 칭찬이고, 대부분의 작품은 별이 없다. 모든 매체가 같은 잣대를 쓴다.
+// THEREFORE 별의 뜻. 별 하나도 꽤 좋은 평가다. 내어 줄 만한 시간으로 잰다: 잠깐, 하루, 평생. 모든 매체가 같은 잣대를 쓴다.
 const WORDS: Partial<Record<KindId, [string, string]>> = { film: ['볼', '영화'], video: ['볼', '영상'], book: ['읽을', '책'], music: ['들을', '연주'] };
 export const starMeaning = (id: KindId, stars: number) => {
   const [verb, noun] = WORDS[id] ?? ['볼', '작품'];
-  return ['별 없음', `가던 길을 멈추고 ${verb} 만한 ${noun}`, `먼 길을 돌아서라도 ${verb} 만한 ${noun}`, `오직 그것을 위해 길을 떠날 만한 ${noun}`][Math.floor(stars)];
+  return ['별 없음', `하던 일을 멈추고 ${verb} 만한 ${noun}`, `하루를 비워서라도 ${verb} 만한 ${noun}`, `평생을 두고 다시 ${verb} 만한 ${noun}`][Math.floor(stars)];
 };
