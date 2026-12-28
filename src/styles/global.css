@@ -182,12 +182,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .therefore b { font: 500 14px/1 var(--latin); letter-spacing: .3em; margin: 20px -.3em 0 0; }
 .therefore span { font: 400 15px/1.7 var(--serif); color: var(--caption); margin-top: 8px; }
 .therefore a { font-size: 12px; color: var(--caption); border-bottom: 1px solid var(--linen); margin-top: 14px; }
-.criteria { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--linen); margin-bottom: 48px; scroll-margin-top: 24px; }
-.criteria h2 { font: 400 22px/1.5 var(--serif); margin-bottom: 10px; }
-.criteria dl { margin-top: 18px; display: grid; gap: 8px; }
-.criteria dl div { display: grid; grid-template-columns: 72px 1fr; align-items: baseline; }
-.criteria dt { letter-spacing: 3px; }
-.criteria dd { margin: 0; }
 
 /* 시리즈 목록 */
 .series-list > li { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 0 40px; padding: 36px 0; border-bottom: 1px solid var(--linen); }
@@ -227,9 +221,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .note-foot .back { margin-top: 28px; font-size: 13px; }
 .note-foot .back a { border-bottom: 1px solid var(--linen); }
 
-.about { font: 400 18px/1.9 var(--serif); padding-top: 48px; }
-.about p + p { margin-top: 1.2em; }
-.about .copy { font-size: 22px; line-height: 1.7; }
+.about { padding-top: 80px; font: 400 15px/1.85 var(--sans); color: var(--caption); word-break: keep-all; }
+.about .grid { --c: 52px; margin: 0 0 32px; color: var(--ink); }
+.about .nb { white-space: nowrap; }
+.about .lead { font: 400 20px/1.8 var(--serif); color: var(--ink); margin-bottom: 20px; }
+.about .sites { font-size: 13px; margin-top: 64px; }
+.about .sites a { border-bottom: 1px solid var(--taupe); }
+.criteria { margin-top: 64px; padding-top: 26px; border-top: 1px solid var(--ink); scroll-margin-top: 24px; }
+.criteria h2 { font: 400 21px/1.5 var(--serif); color: var(--ink); margin-bottom: 10px; }
+.criteria ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; align-items: end; }
+.criteria li { margin-top: 44px; font: 400 17px/1.6 var(--serif); color: var(--ink); }
+.criteria svg { display: block; width: 100%; height: auto; margin-bottom: 16px; fill: var(--ink); }
+.criteria path { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.criteria .ghost { stroke: var(--taupe); stroke-width: 1.2; stroke-dasharray: 3 5; }
 
 @media (max-width: 720px) {
   .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -240,7 +244,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .site-nav a::after { content: ""; position: absolute; inset: -12px -6px; }
   .hero { padding-block: 56px 16px; }
   .hero .w { margin-bottom: 28px; }
-  .grid { --c: 29px; }
+  .grid { --c: min(29px, calc((100vw - 33px) / 12)); }
+  .about { padding-top: 52px; }
+  .about .grid { --c: min(29px, calc((100vw - 33px) / 12)); margin-bottom: 26px; }
+  .about .lead { font-size: 17px; }
+  .criteria ul { grid-template-columns: 1fr; gap: 0; }
   .hero .sub { font-size: 14px; }
   .board { margin-top: 56px; }
   .views { width: 100%; }

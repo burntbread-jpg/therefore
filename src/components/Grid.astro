@@ -1,0 +1,8 @@
+---
+// 부제를 12칸 원고지 두 줄에 쓴다. 마침표는 원고지 규칙대로 한 칸, 칸의 왼쪽 아래. 홈과 소개가 함께 쓴다.
+const ROWS = ['인생은 초등학교에서', '배운 것의 복습이란다.'];
+const cells = ROWS.flatMap((r) => [...r.padEnd(12, ' ')]);
+---
+<div class="grid" aria-hidden="true">
+  {cells.map((ch) => ch === ' ' ? <span></span> : ch === '.' ? <span class="pt">.</span> : <span>{ch}</span>)}
+</div>
