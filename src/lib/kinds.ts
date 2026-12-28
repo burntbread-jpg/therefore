@@ -17,3 +17,11 @@ export const starMeaning = (id: KindId, stars: number) => {
   const [verb, noun] = WORDS[id] ?? ['볼', '작품'];
   return ['별 없음', `하던 일을 멈추고 ${verb} 만한 ${noun}`, `하루를 비워서라도 ${verb} 만한 ${noun}`, `평생을 두고 다시 ${verb} 만한 ${noun}`][Math.floor(stars)];
 };
+
+// 영어 화면의 말
+export const KIND_EN: Record<KindId, { name: string; creator: string; again: string }> = {
+  film: { name: 'Film', creator: 'Director', again: 'Seen again' }, video: { name: 'Video', creator: 'Channel', again: 'Seen again' },
+  book: { name: 'Book', creator: 'Author', again: 'Read again' }, music: { name: 'Music', creator: 'Performer', again: 'Heard again' },
+  essay: { name: 'Essay', creator: '', again: 'Written again' },
+};
+export const starMeaningEn = (stars: number) => ['No star', 'Worth stopping what you are doing', 'Worth clearing a day', 'Worth returning to all your life'][Math.floor(stars)];

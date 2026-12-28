@@ -1,14 +1,16 @@
 ---
 import '../styles/global.css';
 import { KINDS } from '../lib/kinds';
-interface Props { title?: string; description?: string }
-const { title, description = '보고 읽고 들은 것에 ‘그러므로’로 시작하는 한 줄을 붙여 두는 곳. 인생은 초등학교에서 배운 것의 복습이란다.' } = Astro.props;
+// en: 영어 화면. alt: 같은 내용의 다른 언어 주소(있을 때만)
+interface Props { title?: string; description?: string; en?: boolean; alt?: string }
+const { en = false, alt, title, description = '보고 읽고 들은 것에 ‘그러므로’로 시작하는 한 줄을 붙여 두는 곳. 인생은 초등학교에서 배운 것의 복습이란다.' } = Astro.props;
 const fullTitle = title ? `${title} — THEREFORE` : 'THEREFORE · 그러므로';
 const more = [['/archive/', '전체 글'], ['/works/', '작품'], ['/series/', '연재'], ['/about/', '소개'], ['/rss.xml', 'RSS']];
 const path = Astro.url.pathname;
+const abs = (p: string) => new URL(p, Astro.site).href;
 ---
 <!doctype html>
-<html lang="ko">
+<html lang={en ? 'en' : 'ko'}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -18,6 +20,7 @@ const path = Astro.url.pathname;
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#F6F3ED" />
+  {alt && <><link rel="alternate" hreflang={en ? 'en' : 'ko'} href={abs(path)} /><link rel="alternate" hreflang={en ? 'ko' : 'en'} href={abs(alt)} /></>}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="alternate" type="application/rss+xml" title="THEREFORE" href="/rss.xml" />
   <link rel="alternate" type="application/feed+json" title="THEREFORE" href="/feed.json" />
@@ -27,23 +30,26 @@ const path = Astro.url.pathname;
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
 </head>
 <body>
-  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <a class="skip" href="#main">{en ? 'Skip to content' : '본문으로 건너뛰기'}</a>
   <div class="wrap">
     <header class="site-header">
-      <a class="mark" href="/" aria-label="THEREFORE 홈">THEREFORE<small>그러므로</small></a>
-      <nav class="site-nav" aria-label="매체">
-        {KINDS.map((k) => <a href={k.path} aria-current={path === k.path ? 'page' : undefined}>{k.name}</a>)}
-      </nav>
+      <a class="mark" href={en ? '/en/' : '/'} aria-label={en ? 'THEREFORE home' : 'THEREFORE 홈'}>THEREFORE{!en && <small>그러므로</small>}</a>
+      {en
+        ? <nav class="site-nav" aria-label="Language"><a href={alt ?? '/'} lang="ko" hreflang="ko">한국어</a></nav>
+        : <nav class="site-nav" aria-label="매체">
+            {KINDS.map((k) => <a href={k.path} aria-current={path === k.path ? 'page' : undefined}>{k.name}</a>)}
+          </nav>}
     </header>
   </div>
   <main id="main"><slot /></main>
   <div class="wrap">
     <footer class="site-footer">
-      <nav class="foot-nav" aria-label="그 밖의 메뉴">
-        {more.map(([href, label]) => <a class="hit" href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+      <nav class="foot-nav" aria-label={en ? 'More' : '그 밖의 메뉴'}>
+        {!en && more.map(([href, label]) => <a class="hit" href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+        {en ? <a class="hit" href="/en/" aria-current={path === '/en/' ? 'page' : undefined}>All essays in English</a> : <a class="hit" href="/en/" lang="en" hreflang="en">English</a>}
       </nav>
       <span>
-        <a href="https://elsewhere-travel-archive.vercel.app/">ELSEWHERE</a> · <span title="공개 주소 준비 중">HERE</span> · <b>THEREFORE</b>
+        <a href="https://elsewhere-travel-archive.vercel.app/">ELSEWHERE</a> · <span title={en ? 'Not yet public' : '공개 주소 준비 중'}>HERE</span> · <b>THEREFORE</b>
       </span>
       <span class="num">© {new Date().getFullYear()} THEREFORE</span>
     </footer>

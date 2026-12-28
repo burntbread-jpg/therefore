@@ -39,6 +39,12 @@ const works = defineCollection({
     posterAlt: z.string().optional(),                    // 포스터가 아니라 사진일 때의 설명
     posterCredit: z.string().optional(),                 // 이미지 아래에 적는 출처
     rights: z.string().optional(),                       // 포스터·스틸의 권리자
+    // 영어 화면에서 바꿔 쓸 값. 영어 번역이 있는 평론이면 꼭 채운다.
+    en: z.object({
+      title: z.string(), creator: z.string(), original: z.string().optional(), form: z.string().optional(), length: z.string().optional(),
+      publisher: z.string().optional(), translator: z.string().optional(), venue: z.string().optional(), performed: z.string().optional(),
+      program: z.array(z.string()).optional(), posterAlt: z.string().optional(), posterCredit: z.string().optional(),
+    }).strict().optional(),
     // 영화만. 모두 10점 만점. 검색으로 확인된 것만 적고, 이 세 가지 말고는 붙이지 않는다.
     ratings: z.object({
       imdb: z.object({ score: z.number().min(0).max(10), rank: z.number().int().min(1).max(250).optional(), asOf: z.string() }).optional(),
@@ -73,4 +79,15 @@ const notes = defineCollection({
   }).strict(),
 });
 
-export const collections = { series, works, notes };
+// 영어 번역. 파일 이름이 한국어 글과 같아야 한다. 날짜·매체·별·작품은 한국어 글에서 가져온다(docs/STYLE.md 9절).
+const notesEn = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/notes-en' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string().optional(),
+    therefore: z.string().startsWith('Therefore').optional(),
+    draft: z.boolean().default(false),
+  }).strict(),
+});
+
+export const collections = { series, works, notes, notesEn };

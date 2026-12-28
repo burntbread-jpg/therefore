@@ -1,38 +1,39 @@
 ---
 // 이미지가 있는 평론의 머리: 포스터(공연은 사진) 옆에 제목, 작품 정보, 평점을 모은다.
 import Stars from './Stars.astro';
-import { kindOf } from '../lib/kinds';
+import { kindOf, KIND_EN } from '../lib/kinds';
 import { workUrl, type Work } from '../lib/notes';
-interface Props { work: Work; title: string }
-const { work, title } = Astro.props;
-const d = work.data, r = d.ratings;
+interface Props { work: Work; title: string; en?: boolean }
+const { work, title, en = false } = Astro.props;
+const d = en ? { ...work.data, ...work.data.en } : work.data, r = d.ratings;
+const L = (ko: string, eng: string) => (en ? eng : ko);
 ---
 <div class:list={['film-head', { 'with-photo': d.posterAlt }]}>
   <figure>
-    <img class:list={['poster', { photo: d.posterAlt }]} src={d.poster} width={d.posterAlt ? 1920 : 1200} height={d.posterAlt ? 1920 : d.kind === 'book' ? 1715 : 1800} alt={d.posterAlt ?? `${d.title} ${d.kind === 'book' ? '표지' : '포스터'}`} fetchpriority="high" />
+    <img class:list={['poster', { photo: d.posterAlt }]} src={d.poster} width={d.posterAlt ? 1920 : 1200} height={d.posterAlt ? 1920 : d.kind === 'book' ? 1715 : 1800} alt={d.posterAlt ?? `${d.title} ${d.kind === 'book' ? L('표지', 'cover') : L('포스터', 'poster')}`} fetchpriority="high" />
     {d.posterCredit && <figcaption>{d.posterCredit}</figcaption>}
   </figure>
   <div>
     <slot />
     <h1>{title}</h1>
-    <p class="film-title"><a class="hit" href={workUrl(work)}>{d.title}</a>{d.original && <span lang="en">{d.original}</span>}</p>
+    <p class="film-title">{en ? d.title : <a class="hit" href={workUrl(work)}>{d.title}</a>}{d.original && <span lang="en">{d.original}</span>}</p>
     <dl class="film-facts">
-      <dt>{kindOf(d.kind).creator}</dt><dd>{d.creator}</dd>
-      {d.performed && <><dt>날짜</dt><dd>{d.performed}</dd></>}
-      {d.venue && <><dt>장소</dt><dd>{d.venue}</dd></>}
-      {d.program && <><dt>곡목</dt><dd>{d.program.map((x) => <span>{x}</span>)}</dd></>}
-      {d.translator && <><dt>옮긴이</dt><dd>{d.translator}</dd></>}
-      {d.kind === 'book' && d.publisher && <><dt>출판사</dt><dd>{d.publisher}</dd></>}
-      {d.year && <><dt>연도</dt><dd>{d.year}</dd></>}
-      {d.length && <><dt>{d.kind === 'book' ? '분량' : '길이'}</dt><dd>{d.length}</dd></>}
+      <dt>{en ? KIND_EN[d.kind].creator : kindOf(d.kind).creator}</dt><dd>{d.creator}</dd>
+      {d.performed && <><dt>{L('날짜', 'Date')}</dt><dd>{d.performed}</dd></>}
+      {d.venue && <><dt>{L('장소', 'Venue')}</dt><dd>{d.venue}</dd></>}
+      {d.program && <><dt>{L('곡목', 'Programme')}</dt><dd>{d.program.map((x) => <span>{x}</span>)}</dd></>}
+      {d.translator && <><dt>{L('옮긴이', 'Translator')}</dt><dd>{d.translator}</dd></>}
+      {d.kind === 'book' && d.publisher && <><dt>{L('출판사', 'Publisher')}</dt><dd>{d.publisher}</dd></>}
+      {d.year && <><dt>{L('연도', 'Year')}</dt><dd>{d.year}</dd></>}
+      {d.length && <><dt>{d.kind === 'book' ? L('분량', 'Pages') : L('길이', 'Length')}</dt><dd>{d.length}</dd></>}
     </dl>
     {r && (
       <div class="ratings">
-        {r.imdb && <div><small>IMDb</small><b>{r.imdb.score.toFixed(1)}</b>{r.imdb.rank && <em title={`${r.imdb.asOf} 기준`}>Top 250 {r.imdb.rank}위</em>}</div>}
-        {r.leeDongjin !== undefined && <div><small>이동진</small><Stars score={r.leeDongjin} label="이동진" /><em>{r.leeDongjin}</em></div>}
-        {r.parkPyeongsik !== undefined && <div><small>박평식</small><Stars score={r.parkPyeongsik} label="박평식" /><em>{r.parkPyeongsik}</em></div>}
+        {r.imdb && <div><small>IMDb</small><b>{r.imdb.score.toFixed(1)}</b>{r.imdb.rank && <em title={L(`${r.imdb.asOf} 기준`, `As of ${r.imdb.asOf}`)}>{L(`Top 250 ${r.imdb.rank}위`, `No. ${r.imdb.rank} of 250`)}</em>}</div>}
+        {r.leeDongjin !== undefined && <div><small>{L('이동진', 'Lee Dong-jin')}</small><Stars score={r.leeDongjin} label="이동진" /><em>{r.leeDongjin}</em></div>}
+        {r.parkPyeongsik !== undefined && <div><small>{L('박평식', 'Park Pyeong-sik')}</small><Stars score={r.parkPyeongsik} label="박평식" /><em>{r.parkPyeongsik}</em></div>}
       </div>
     )}
-    {r?.imdb && <p class="as-of">10점 만점. IMDb는 {r.imdb.asOf} 기준</p>}
+    {r?.imdb && <p class="as-of">{L(`10점 만점. IMDb는 ${r.imdb.asOf} 기준`, 'Scores out of ten; the last two are Korean critics')}</p>}
   </div>
 </div>

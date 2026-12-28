@@ -233,6 +233,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .criteria li { margin-top: 44px; font: 400 17px/1.6 var(--serif); color: var(--ink); }
 .criteria svg { display: block; width: 100%; height: auto; margin-bottom: 16px; fill: var(--ink); }
 .criteria path { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.criteria dl { margin-top: 18px; display: grid; gap: 8px; }
+.criteria dl div { display: grid; grid-template-columns: 72px 1fr; }
+.criteria dt { letter-spacing: 3px; color: var(--ink); }
+.criteria dd { margin: 0; font-family: var(--serif); color: var(--ink); }
 .criteria .ghost { stroke: var(--taupe); stroke-width: 1.2; stroke-dasharray: 3 5; }
 
 @media (max-width: 720px) {

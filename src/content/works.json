@@ -17,6 +17,12 @@
       },
       "leeDongjin": 10,
       "parkPyeongsik": 9
+    },
+    "en": {
+      "title": "Million Dollar Baby",
+      "original": "",
+      "creator": "Clint Eastwood",
+      "length": "132 minutes"
     }
   },
   {
@@ -33,7 +39,20 @@
       "쇼팽 녹턴, 왈츠, 마주르카, 폴로네이즈"
     ],
     "poster": "/works/blechacz-vienna-2015/photo.webp",
-    "posterAlt": "연주를 기다리는 빈 콘체르트하우스 대극장. 무대에 스타인웨이 피아노가 놓여 있고 뒤편에 관객들이 앉아 있다"
+    "posterAlt": "연주를 기다리는 빈 콘체르트하우스 대극장. 무대에 스타인웨이 피아노가 놓여 있고 뒤편에 관객들이 앉아 있다",
+    "en": {
+      "title": "Rafał Blechacz, piano recital",
+      "creator": "Rafał Blechacz",
+      "form": "Live",
+      "venue": "Konzerthaus, Vienna (Großer Saal)",
+      "performed": "16 February 2015",
+      "program": [
+        "Bach, Italian Concerto",
+        "Beethoven, Sonata No. 8, ‘Pathétique’",
+        "Chopin, nocturne, waltzes, mazurkas, polonaise"
+      ],
+      "posterAlt": "The Großer Saal of the Vienna Konzerthaus before the recital, with a Steinway on the platform and members of the audience seated behind it"
+    }
   },
   {
     "id": "a-boy-with-gundam",
@@ -44,7 +63,12 @@
     "form": "기념 영상",
     "year": 2026,
     "url": "https://www.youtube.com/watch?v=Zt62nsFLqA0",
-    "youtube": "Zt62nsFLqA0"
+    "youtube": "Zt62nsFLqA0",
+    "en": {
+      "title": "A Boy with Gundam",
+      "creator": "Official Gundam channel",
+      "form": "Anniversary film"
+    }
   },
   {
     "id": "richter-monsaingeon",
@@ -57,6 +81,15 @@
     "year": 2005,
     "length": "606쪽",
     "poster": "/works/richter-monsaingeon/cover.webp",
-    "posterCredit": "표지 이미지 © 정원출판사 (교보문고 제공)"
+    "posterCredit": "표지 이미지 © 정원출판사 (교보문고 제공)",
+    "en": {
+      "title": "Sviatoslav Richter: Notebooks and Conversations",
+      "original": "",
+      "creator": "Bruno Monsaingeon",
+      "translator": "Lee Se-uk (Korean edition)",
+      "publisher": "Jeongwon (Korean edition)",
+      "length": "606",
+      "posterCredit": "Cover image © Jeongwon, supplied by Kyobo Book Centre"
+    }
   }
 ]

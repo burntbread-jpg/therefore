@@ -7,7 +7,7 @@ import Therefore from '../../components/Therefore.astro';
 import Video from '../../components/Video.astro';
 import WorkFacts from '../../components/WorkFacts.astro';
 import { kindOf } from '../../lib/kinds';
-import { publicNotes, dateLabel, noteUrl, formatLabel, type NoteView } from '../../lib/notes';
+import { publicNotes, englishNotes, noteEnUrl, dateLabel, noteUrl, formatLabel, type NoteView } from '../../lib/notes';
 export async function getStaticPaths() {
   const notes = await publicNotes();
   return notes.map((note) => {
@@ -23,8 +23,9 @@ const s = note.seriesEntry, w = note.workEntry, kind = kindOf(note.data.kind);
 // 같은 작품에 대해 쓴 다른 글(다시 보기)
 const others = w ? (await publicNotes()).filter((n) => n.workEntry?.id === w.id && n.id !== note.id) : [];
 const film = w?.data.poster ? w : undefined;
+const enUrl = (await englishNotes()).some((e) => e.note.id === note.id) ? noteEnUrl(note.id) : undefined;
 ---
-<Base title={note.data.title} description={note.data.summary ?? `${note.data.title} — THEREFORE`}>
+<Base title={note.data.title} description={note.data.summary ?? `${note.data.title} — THEREFORE`} alt={enUrl}>
   <article class:list={['wrap', { narrow: !film }]}>
     {w?.data.youtube && <Video id={w.data.youtube} title={w.data.title} />}
     <header class:list={['note-head', { film, 'after-video': w?.data.youtube }]}>
@@ -34,7 +35,7 @@ const film = w?.data.poster ? w : undefined;
             <i style={`background:${kind.color}`}></i><a class="hit" href={kind.path}>{kind.name}</a>
             {s && <span><a class="hit" href={`/series/${s.id}/`}>{s.data.name}</a> {note.ep}편</span>}
             {note.data.revisit && <span>{kind.again}</span>}
-            <span>{formatLabel[note.data.format]}</span>
+            <span>{formatLabel[note.data.format]}</span>{enUrl && <span><a class="hit" href={enUrl} lang="en" hreflang="en">English</a></span>}
             <span class="num">{dateLabel(note.data.date)}</span>
             {note.data.revised && <span class="num">{dateLabel(note.data.revised)} 고침</span>}
             {note.data.sample && <span>예시 글</span>}
@@ -46,7 +47,7 @@ const film = w?.data.poster ? w : undefined;
         <i style={`background:${kind.color}`}></i><a class="hit" href={kind.path}>{kind.name}</a>
         {s && <span><a class="hit" href={`/series/${s.id}/`}>{s.data.name}</a> {note.ep}편</span>}
         {note.data.revisit && <span>{kind.again}</span>}
-        <span>{formatLabel[note.data.format]}</span>
+        <span>{formatLabel[note.data.format]}</span>{enUrl && <span><a class="hit" href={enUrl} lang="en" hreflang="en">English</a></span>}
         {note.data.sample && <span>예시 글</span>}
       </p>
       <h1>{note.data.title}</h1>

@@ -1,0 +1,45 @@
+---
+// 영어 번역 한 편. 날짜·별·작품은 한국어 글에서 가져온다.
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import FilmHead from '../../../components/FilmHead.astro';
+import Therefore from '../../../components/Therefore.astro';
+import Video from '../../../components/Video.astro';
+import WorkFacts from '../../../components/WorkFacts.astro';
+import { kindOf, KIND_EN } from '../../../lib/kinds';
+import { englishNotes, dateLabelEn, noteUrl, type NoteEn, type NoteView } from '../../../lib/notes';
+export async function getStaticPaths() {
+  return (await englishNotes()).map((e) => ({ params: { slug: e.note.id }, props: e }));
+}
+interface Props { note: NoteView; en: NoteEn }
+const { note, en } = Astro.props;
+const { Content } = await render(en);
+const w = note.workEntry, k = KIND_EN[note.data.kind], film = w?.data.poster ? w : undefined;
+const dates = `${dateLabelEn(note.data.date)}${note.data.revised ? `, revised ${dateLabelEn(note.data.revised)}` : ''}`;
+---
+<Base en title={en.data.title} description={en.data.summary ?? `${en.data.title} — THEREFORE`} alt={noteUrl(note)}>
+  <article class:list={['wrap', { narrow: !film }]}>
+    {w?.data.youtube && <Video id={w.data.youtube} title={w.data.en!.title} />}
+    <header class:list={['note-head', { film, 'after-video': w?.data.youtube }]}>
+      {film ? (
+        <FilmHead en work={film} title={en.data.title}>
+          <p class="meta"><i style={`background:${kindOf(note.data.kind).color}`}></i><span>{k.name}</span>{note.data.revisit && <span>{k.again}</span>}<span>{dates}</span></p>
+        </FilmHead>
+      ) : (
+        <>
+          <p class="meta"><i style={`background:${kindOf(note.data.kind).color}`}></i><span>{k.name}</span>{note.data.revisit && <span>{k.again}</span>}</p>
+          <h1>{en.data.title}</h1>
+          {en.data.summary && <p class="summary">{en.data.summary}</p>}
+          <p class="date"><span>{dates}</span></p>
+        </>
+      )}
+    </header>
+    {w && !film && <WorkFacts en work={w} />}
+    <div class={film ? 'column' : undefined}>
+      {note.data.spoiler && <p class="spoiler">This essay gives away the ending.</p>}
+      <div class="prose"><Content /></div>
+      {note.data.stars !== undefined && <Therefore en stars={note.data.stars} kind={note.data.kind} />}
+      <footer class="note-foot"><p class="back">Translated from the Korean. <a class="hit" href={noteUrl(note)} lang="ko" hreflang="ko">한국어 원문</a></p></footer>
+    </div>
+  </article>
+</Base>

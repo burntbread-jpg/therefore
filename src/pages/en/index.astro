@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import { KIND_EN, starMeaningEn } from '../../lib/kinds';
+import { englishNotes, dateLabelEn, noteEnUrl, pad } from '../../lib/notes';
+const list = await englishNotes();
+---
+<Base en alt="/" description="One line beginning ‘Therefore’ for everything seen, read and heard. Essays translated from the Korean.">
+  <div class="wrap narrow">
+    <header class="page-head">
+      <p class="eyebrow">IN ENGLISH · <span class="num">{list.length}</span></p>
+      <h1>Life is a review of what we learned in primary school.</h1>
+      <p class="lede">One line beginning ‘Therefore’, for everything seen, read and heard. Translated from the Korean.</p>
+    </header>
+    {list.length ? (
+      <ol class="rows">
+        {list.map(({ note, en }) => (
+          <li>
+            <span class="n num">{pad(note.no)}</span>
+            <a href={noteEnUrl(note.id)}>
+              <span class="t">{en.data.title}</span>
+              <span class="s">{[KIND_EN[note.data.kind].name, note.workEntry?.data.en?.title].filter(Boolean).join(' · ')}</span>
+              {en.data.therefore && <span class="v">{en.data.therefore}</span>}
+              <span class="s">{dateLabelEn(note.data.date)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    ) : <p class="empty">Nothing has been translated yet. <a class="hit" href="/" lang="ko">한국어로 보기</a></p>}
+    <section id="stars" class="about criteria">
+      <h2>What the stars mean</h2>
+      <p>There are at most three, and one is already good news. Three together make ∴, the mathematician’s sign for ‘therefore’.</p>
+      <dl>{[1, 2, 3].map((n) => <div><dt>{'★'.repeat(n)}</dt><dd>{starMeaningEn(n)}</dd></div>)}</dl>
+    </section>
+  </div>
+</Base>

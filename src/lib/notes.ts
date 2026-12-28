@@ -50,3 +50,17 @@ export const dateLabel = (d: Date) => `${d.getUTCFullYear()}.${pad(d.getUTCMonth
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 export const noteUrl = (n: Note) => `/notes/${n.id}/`;
 export const formatLabel = { essay: '긴 글', memo: '메모' } as const;
+
+// 영어 번역. 한국어 글이 사이트에 있는 것만 나온다.
+export type NoteEn = CollectionEntry<'notesEn'>;
+export async function englishNotes(): Promise<{ note: NoteView; en: NoteEn }[]> {
+  const notes = new Map((await publicNotes()).map((n) => [n.id, n]));
+  return (await getCollection('notesEn', ({ data }) => !data.draft)).map((en) => {
+    const note = notes.get(en.id);
+    if (!note) throw new Error(`notes-en/${en.id}: 같은 이름의 한국어 글이 없습니다`);
+    if (note.workEntry && !note.workEntry.data.en) throw new Error(`notes-en/${en.id}: works.json의 '${note.workEntry.id}'에 영어 정보(en)가 없습니다`);
+    return { note, en };
+  }).sort((a, b) => b.note.no - a.note.no);
+}
+export const noteEnUrl = (id: string) => `/en/notes/${id}/`;
+export const dateLabelEn = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

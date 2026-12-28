@@ -1,16 +1,16 @@
 ---
 // 글쓴이의 별점. 미슐랭처럼 받은 별만 그린다. 하나는 가운데, 둘은 나란히, 셋이면 '그러므로' 기호(∴)가 된다.
-import { starMeaning } from '../lib/kinds';
+import { starMeaning, starMeaningEn } from '../lib/kinds';
 import type { KindId } from '../lib/kinds';
-interface Props { stars: number; kind: KindId }
-const { stars, kind } = Astro.props;
+interface Props { stars: number; kind: KindId; en?: boolean }
+const { stars, kind, en = false } = Astro.props;
 const whole = Math.floor(stars), half = stars % 1 !== 0, drawn = Math.ceil(stars);
 const place: [number, number][][] = [[], [[21, 0]], [[0, 0], [42, 0]], [[0, 30], [42, 30], [21, 0]]];
 const at = place[drawn], h = drawn === 3 ? 55 : 24;
 ---
 <div class="therefore">
   {drawn > 0 && (
-    <svg viewBox={`0 0 66 ${h}`} width="82" height={Math.round(h * 82 / 66)} role="img" aria-label={`별 ${whole || ''}${whole && half ? '개 ' : ''}${half ? '반 개' : '개'}`}>
+    <svg viewBox={`0 0 66 ${h}`} width="82" height={Math.round(h * 82 / 66)} role="img" aria-label={en ? `${stars} star${stars > 1 ? 's' : ''}` : `별 ${whole || ''}${whole && half ? '개 ' : ''}${half ? '반 개' : '개'}`}>
       {at.map(([x, y], i) => (
         <g transform={`translate(${x} ${y})`}>
           <polygon class={i < whole ? 'on' : undefined} points="12.00,1.60 14.63,8.98 22.46,9.20 16.25,13.98 18.47,21.50 12.00,17.07 5.53,21.50 7.75,13.98 1.54,9.20 9.37,8.98" />
@@ -20,6 +20,6 @@ const at = place[drawn], h = drawn === 3 ? 55 : 24;
     </svg>
   )}
   <b>THEREFORE</b>
-  <span>{starMeaning(kind, stars)}</span>
-  <a class="hit" href="/about/#stars">별의 기준</a>
+  <span>{en ? starMeaningEn(stars) : starMeaning(kind, stars)}</span>
+  <a class="hit" href={en ? '/en/#stars' : '/about/#stars'}>{en ? 'What the stars mean' : '별의 기준'}</a>
 </div>
