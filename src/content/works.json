@@ -91,5 +91,24 @@
       "length": "606",
       "posterCredit": "Cover image © Jeongwon, supplied by Kyobo Book Centre"
     }
+  },
+  {
+    "id": "two-towers",
+    "kind": "film",
+    "title": "반지의 제왕: 두 개의 탑",
+    "original": "The Lord of the Rings: The Two Towers",
+    "creator": "피터 잭슨",
+    "year": 2002,
+    "length": "179분",
+    "poster": "/works/two-towers/poster.webp",
+    "rights": "New Line Cinema",
+    "ratings": {
+      "imdb": {
+        "score": 8.8,
+        "rank": 11,
+        "asOf": "2026년 12월"
+      },
+      "parkPyeongsik": 8
+    }
   }
 ]
