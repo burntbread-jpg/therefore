@@ -34,6 +34,6 @@ const L = (ko: string, eng: string) => (en ? eng : ko);
         {r.parkPyeongsik !== undefined && <div><small>{L('박평식', 'Park Pyeong-sik')}</small><Stars score={r.parkPyeongsik} label="박평식" /><em>{r.parkPyeongsik}</em></div>}
       </div>
     )}
-    {r?.imdb && <p class="as-of">{L(`10점 만점. IMDb는 ${r.imdb.asOf} 기준`, 'Scores out of ten; the last two are Korean critics')}</p>}
+    {r?.imdb && <p class="as-of">{L(`10점 만점. IMDb는 ${r.imdb.asOf} 기준`, r.leeDongjin !== undefined && r.parkPyeongsik !== undefined ? 'Scores out of ten; the last two are Korean critics' : 'Scores out of ten; the last is a Korean critic')}</p>}
   </div>
 </div>
