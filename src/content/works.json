@@ -116,5 +116,18 @@
       "creator": "Peter Jackson",
       "length": "179 minutes"
     }
+  },
+  {
+    "id": "russell-autobiography",
+    "kind": "book",
+    "title": "러셀 자서전",
+    "original": "The Autobiography of Bertrand Russell",
+    "creator": "버트런드 러셀",
+    "translator": "송은경",
+    "publisher": "사회평론",
+    "year": 2003,
+    "length": "전 2권, 1,238쪽",
+    "poster": "/works/russell-autobiography/cover.webp",
+    "posterCredit": "상권 표지 © 사회평론 (알라딘 제공)"
   }
 ]
