@@ -128,6 +128,15 @@
     "year": 2003,
     "length": "전 2권, 1,238쪽",
     "poster": "/works/russell-autobiography/cover.webp",
-    "posterCredit": "상권 표지 © 사회평론 (알라딘 제공)"
+    "posterCredit": "상권 표지 © 사회평론 (알라딘 제공)",
+    "en": {
+      "title": "The Autobiography of Bertrand Russell",
+      "original": "",
+      "creator": "Bertrand Russell",
+      "translator": "Song Eun-kyung (Korean edition)",
+      "publisher": "Sahoi Pyoungnon (Korean edition)",
+      "length": "1,238, in two volumes",
+      "posterCredit": "Cover of volume one © Sahoi Pyoungnon, supplied by Aladin"
+    }
   }
 ]
